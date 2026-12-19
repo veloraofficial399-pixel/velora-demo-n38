@@ -1,0 +1,5 @@
+{
+  "name": "velora-demo-n38",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site", "not_found_handling": "single-page-application" }
+}

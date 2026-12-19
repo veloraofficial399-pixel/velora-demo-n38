@@ -1,0 +1,4354 @@
+/* ============================================================
+   Karan & Navya — Velora invitation
+   Intro · Hero · Invite · Events · Blessings · RSVP · Venue · Countdown
+
+   Palette read straight off the artwork: the paper's ivory, the awning's
+   sage, the blossom's blush, the lamp's warm gold, and the plum the names
+   are written in.
+   ============================================================ */
+
+/* Snell Roundhand — the hand the couple's names are written in on the
+   hero. Self-hosted (it is a system face on Apple devices only). */
+@font-face {
+  font-family: "Snell Roundhand";
+  src: url("assets/font/snell_roundhand.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper:      #f7f0e2;   /* the sheet the painting sits on */
+  --paper-warm: #f2e7d3;
+  --ivory:      #fdf8ef;
+  --rose-deep:  #b8798c;   /* the kin lines, the venue in the hero */
+  --gold:       #c9a86a;   /* the lamp, the rule under the venue */
+  --gold-deep:  #a3803f;
+  --plum:       #5d3f56;   /* the ink the names are written in */
+  --plum-deep:  #472e42;
+  --ink:        #6b5a63;
+
+  /* the couple's names — Snell Roundhand EVERYWHERE they are written (hero,
+     invitation card). Event titles keep Tangerine via --font-script. */
+  --font-names:   "Snell Roundhand", "Tangerine", "Pinyon Script", "Brush Script MT", cursive;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-caps:    "Cinzel", "Cormorant Garamond", Georgia, serif;
+  /* event titles use the same hand as the couple's names — the bold cut
+     only: Tangerine's regular hairlines vanish on these pale skies */
+  --font-script:  "Tangerine", "Pinyon Script", "Brush Script MT", cursive;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  /* The GROUND of the last section, not the hero's ivory. 100svh is the
+     viewport with the address bar SHOWING, so on a phone the moment that
+     bar retracts the page is taller than the sections in it and whatever is
+     behind them shows at the bottom — as does an overscroll bounce. In
+     --paper that read as the background turning white under the invitation.
+     In the invitation's own ground it cannot be seen at all. */
+  /* the GROUND of the last section (the countdown courtyard floor).
+     Sampled off the BOTTOM ROW of count.webp — it must be that colour and
+     nothing else, or an overscroll bounce shows a band that is not the
+     floor. The repainted courtyard cleared the flowerbeds out of the
+     foreground and left bare pale stone there, so this moved up from the
+     old #c4b49a with it. */
+  background: #f1e1cd;
+  color: var(--ink);
+  font-family: var(--font-display);
+  overscroll-behavior-x: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html {
+  width: 100%;
+  /* Reserve the scrollbar's gutter for good: the intro locks the scroll and
+     releases it when the veil lifts, and without this that release brings
+     the bar back and shunts the whole hero sideways as it arrives. This has
+     to live on html ALONE — html is the real scrolling box. It used to sit
+     on body too, which reserved a SECOND, redundant gutter inside body's
+     OWN content box (scrollbar-gutter shrinks whichever box it's set on,
+     regardless of that box's own width) — every full-bleed section
+     (#device-frame, .ev-card, .bl-page, all plain width:100%) inherited
+     that shrink and stopped short of the true edge, showing this plain
+     background as a dead strip down one side on every single card. Seen
+     on Haldi as a lavender patch (baraat's palette bleeding through the
+     gap) and on Wedding as a cream strip against the night sky — same
+     bug, different card colours either side of it. */
+  scrollbar-gutter: stable;
+}
+body {
+  /* body no longer reserves its own gutter (see html, above), so it is
+     back to the full html content-box width by default. --gutter-w
+     (measured in script.js, since no CSS unit reliably reports the size of
+     an OS/browser scrollbar reservation) reclaims the width html's OWN
+     gutter still holds back, closing the strip for good. 0px when there
+     is nothing to reclaim — mobile's overlay scrollbar never reserves a
+     gutter in the first place, so this is a no-op there. */
+  width: calc(100% + var(--gutter-w, 0px));
+}
+
+
+/* ============================================================
+   SECTION 1 — INTRO  (tap to open)
+   ============================================================ */
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* the film opens on paper — letterbox in the same tone so it never sits
+     on a black bar while it is being fitted */
+  background: var(--paper);
+  cursor: pointer;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 1400ms ease, filter 1400ms ease, transform 1800ms ease;
+}
+.intro-screen .scene-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--paper);
+}
+.intro-screen.is-fading {
+  opacity: 0;
+  filter: blur(16px);
+  transform: scale(1.035);
+  pointer-events: none;
+}
+
+.begin-button {
+  position: absolute;
+  left: 50%;
+  bottom: max(8dvh, 48px);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 8px 6px;
+  color: var(--plum-deep);
+  text-align: center;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  cursor: pointer;
+  transition: opacity 700ms ease, transform 700ms ease, filter 700ms ease;
+}
+/* A soft ivory halo, never a plate: the film is warm paper, so the light
+   under the line lightens rather than darkens, and it has no edge. */
+.begin-button::before {
+  position: absolute;
+  z-index: -1;
+  inset: -40% -22%;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    rgba(253, 248, 239, 0.92) 0%, rgba(253, 248, 239, 0.54) 45%, rgba(253, 248, 239, 0) 74%);
+  filter: blur(12px);
+}
+.begin-button:disabled { cursor: default; }
+.begin-button:not(:disabled):active { transform: translateX(-50%) translateY(1px); }
+.begin-button.is-hidden {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+.begin-button:not(.is-loading):not(.is-hidden) .begin-main {
+  animation: beginBreath 3.4s ease-in-out infinite;
+}
+
+.begin-main {
+  position: relative;
+  max-width: min(82vw, 340px);
+  margin: 0 auto;
+  padding-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5.8vw, 1.85rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--plum-deep);
+  text-shadow: 0 1px 10px rgba(253, 248, 239, 0.9);
+}
+.begin-main::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 36px;
+  height: 1px;
+  content: "";
+  background: var(--gold);
+  opacity: 0.8;
+  transform: translateX(-50%);
+}
+.begin-button.is-loading .begin-main { font-style: normal; font-weight: 500; }
+
+@keyframes beginBreath {
+  0%, 100% { opacity: 0.86; transform: translateY(0); }
+  50%      { opacity: 1;    transform: translateY(-3px); }
+}
+
+/* The ivory cross-dissolve the intro hands over through. It closes to the
+   exact tone of the hero's blank sheet, so when it lifts the guest is
+   already looking at the paper the painting is about to appear on and the
+   hand-over has no seam in it at all. */
+.ivory-dissolve {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 44%, #fffdf8 0%, var(--ivory) 36%, var(--paper) 72%, var(--paper-warm) 100%);
+}
+/* Extended from 1400ms so the logo screen (below) has room to zoom in,
+   shine, and hold before the veil lifts on the hero — opaque from ~10% to
+   ~80% of 3050ms, matching the logo's own active window in script.js
+   (see the comment there for how the two are kept in lockstep). */
+.ivory-dissolve.is-active { animation: ivoryDissolve 3050ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes ivoryDissolve {
+  0%   { opacity: 0; transform: scale(1.04); filter: blur(6px); }
+  10%  { opacity: 1; transform: scale(1);    filter: blur(0); }
+  80%  { opacity: 1; transform: scale(1);    filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.05); filter: blur(3px); }
+}
+
+/* The logo screen — sits on the ivory veil, between the intro and the hero.
+   Same background as the veil so there is no seam behind the mark; only the
+   mark itself and its shine sweep are new. Timed from script.js: fades in
+   once the veil is opaque, holds through the shine, fades out as the veil
+   lifts on the hero already running behind it. */
+.logo-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 44%, #fffdf8 0%, var(--ivory) 36%, var(--paper) 72%, var(--paper-warm) 100%);
+  transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+.logo-screen.is-active { opacity: 1; }
+/* THE EXIT IS ITS OWN CLASS, never the removal of .is-active. Taking
+   .is-active away also took the zoom animation away, so for the whole
+   fade-out the mark snapped back to its resting scale(0.72) and lost its
+   shadow layer — a visible jump-and-flash that read as the logo blinking.
+   .is-out keeps .is-active (and with it the zoom's end state) and only
+   fades the screen, while the mark drifts a touch larger as it goes. */
+.logo-screen.is-active.is-out {
+  opacity: 0;
+  transition-duration: 650ms;
+}
+
+.logo-mark {
+  position: relative;
+  /* the monogram sits inside a square with clear air on every side (its
+     ink is 69% of the file), so the box is wider than the mark reads */
+  width: min(88vw, 400px);
+  filter: drop-shadow(0 8px 22px rgba(40, 52, 96, 0.18));
+  transform: scale(0.86);
+  opacity: 0;
+  /* its own compositing layer from the first paint, so the first frame it
+     is shown is not also the frame it is rasterised (the other "blink") */
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.logo-mark img { display: block; width: 100%; height: auto; }
+
+/* Cinematic zoom-in: scoped to .is-active so it fires the moment the veil
+   reveals the mark, never on page load — the intro film can run for
+   seconds before the guest ever taps, and an unscoped animation would have
+   long finished by then. A slight overshoot (60%) before settling at 1 is
+   what reads as "cinematic" rather than a flat fade. 1500ms, so it lands
+   well inside the logo's ~2070ms active window (see script.js) instead of
+   getting cut off mid-motion when the fade-out starts. */
+/* One continuous ease, no overshoot: the old 0.7 -> 1.07 -> 1 bounce
+   swelled and shrank inside half a second, which on a phone reads as a
+   pulse. The mark fades in with the zoom so it never appears at full ink
+   on a still-small frame. */
+.logo-screen.is-active .logo-mark {
+  animation: logoZoomIn 1700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.logo-screen.is-active.is-out .logo-mark {
+  animation: logoZoomOut 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes logoZoomIn {
+  0%   { transform: scale(0.86); opacity: 0; }
+  45%  { opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+@keyframes logoZoomOut {
+  0%   { transform: scale(1);    opacity: 1; }
+  100% { transform: scale(1.04); opacity: 1; }
+}
+
+/* The shine: a diagonal band of light, masked to the mark's own alpha so it
+   only ever plays across the ink and never as a hard-edged box over it —
+   see feedback_no_plate_behind_marks. One sweep, timed to land while the
+   veil is fully opaque. Also scoped to .is-active for the same reason as
+   the zoom above. */
+.logo-mark::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(115deg,
+    transparent 38%, rgba(255, 255, 255, 0.95) 49%, rgba(255, 226, 160, 0.75) 54%, transparent 65%);
+  background-size: 300% 300%;
+  background-position: -120% -120%;
+  -webkit-mask-image: url("assets/logo/KN_logo.webp");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: url("assets/logo/KN_logo.webp");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  opacity: 0;
+}
+/* Bride page: same mark with the name line reading NAVYA & KARAN. */
+.logo-mark--bride::before {
+  -webkit-mask-image: url("assets/logo/NK_logo.webp");
+  mask-image: url("assets/logo/NK_logo.webp");
+}
+.logo-screen.is-active .logo-mark::before {
+  animation: logoShine 1.5s ease-in-out 0.5s 1 both;
+}
+@keyframes logoShine {
+  0%   { background-position: -120% -120%; opacity: 0; }
+  12%  { opacity: 1; }
+  60%  { background-position: 120% 120%; opacity: 1; }
+  100% { background-position: 120% 120%; opacity: 0; }
+}
+
+
+/* ============================================================
+   SECTION 2 — HERO  (the film)
+   ============================================================ */
+.hero-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* The film itself. It fills the sheet; the artwork is a 9:16 frame and the
+   column it plays in is the same shape, so `cover` crops almost nothing. */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: var(--paper);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ── the lamp's glow ──
+   Light laid over the pendant the film already has: the lamp itself is
+   never moved or covered, only the light around it breathes. Two layers at
+   different speeds so it never settles into an obvious loop.
+
+   POSITION IS SET IN JS, and it has to be. The film is `object-fit: cover`,
+   so on a tall window it is cropped at the sides and on a short one at the
+   top and bottom — a percentage of the CONTAINER slides off the lamp the
+   moment the window is not the film's own shape. placeLamp() measures the
+   cover crop and pins the light to a point in the FILM instead. The values
+   below are only the un-scripted fallback. */
+.hero-glow {
+  position: absolute;
+  left: 51.2%;
+  top: 22.2%;
+  z-index: 1;
+  width: 42%;
+  /* taller than it is wide: a pendant throws its light DOWN, so the pool
+     hangs below the shade rather than ringing it */
+  aspect-ratio: 1 / 1.3;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  /* NOT `screen`. The ground here is near-white paper, and screen on white
+     is a no-op — the halo simply disappeared. Warm amber laid on normally
+     is what reads as lamplight on a pale watercolour. */
+  background: radial-gradient(ellipse at 50% 34%,
+    rgba(255, 196, 96, 0.34) 0%,
+    rgba(255, 202, 116, 0.24) 26%,
+    rgba(255, 210, 140, 0.12) 48%,
+    rgba(255, 216, 156, 0.04) 68%,
+    rgba(255, 220, 168, 0) 82%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+/* lit with the words, not before them */
+.hero-glow.is-lit { animation: lampBreath 3.1s ease-in-out infinite alternate; }
+
+@keyframes lampBreath {
+  from { opacity: 0.62; transform: translate(-50%, -50%) scale(0.94); }
+  to   { opacity: 1;    transform: translate(-50%, -50%) scale(1.06); }
+}
+
+/* The hot centre, sitting in the mouth of the shade — a faster flicker over
+   the slow pool, which is what stops the light reading as one pulsing
+   circle. Kept small and high so it looks like the bulb, not a second sun. */
+.hero-glow::after {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 30%;
+  aspect-ratio: 1;
+  content: "";
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at center,
+    rgba(255, 191, 82, 0.40) 0%,
+    rgba(255, 203, 112, 0.22) 44%,
+    rgba(255, 212, 140, 0) 78%);
+  animation: lampFlicker 1.9s ease-in-out infinite alternate;
+}
+@keyframes lampFlicker {
+  from { opacity: 0.45; }
+  to   { opacity: 1; }
+}
+
+
+/* ============================================================
+   HERO — the words
+   They are set into the open ivory the film leaves for them: the clear
+   field runs from just under the hanging lamp down to the top of the
+   garden, and the whole block sits inside it.
+   ============================================================ */
+.hero-content {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: min(92vw, 430px);
+  min-height: 100svh;
+  margin: 0 auto;
+  /* The film leaves one large clear field and this is it: below the lamp,
+     above the topiary. The names are set into that field rather than
+     centred in the frame — centred, they would sit in the birdbath. The
+     top figure was raised from 25dvh to drop the block clear of the lamp's
+     fringe; the venue rule still lands well above the topiary line. */
+  padding: 30dvh 16px 9dvh;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-names {
+  display: grid;
+  justify-items: center;
+  /* no row gap: the ampersand needs far more air around it than the names
+     need between themselves, so each line carries its own clearance */
+  gap: 0;
+  margin: 0;
+  font-weight: 400;
+}
+.hn-line {
+  /* Tangerine in its BOLD cut only — the regular's hairlines are finer than
+     the washes behind them and disappear into the paper. It is also drawn
+     very small inside its em, so this runs at nearly double the point size
+     a serif would and still lands a shade shorter. */
+  font-family: var(--font-names);
+  /* Snell is drawn far larger in its em than Tangerine was, so the point
+     size comes down and the leading opens up to clear its long loops. */
+  font-size: clamp(3rem, 14.2vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0;
+  /* one cut only (regular): a hair of stroke in the ink's own colour gives
+     the thin joins the weight to hold on the paper */
+  -webkit-text-stroke: 0.6px currentColor;
+  /* room for Snell's exit strokes (the name "l" draws ~8px past its box)
+     while the pull-focus blur is on; the negative margin keeps the layout */
+  padding: 0.12em 0.34em 0.2em;
+  margin: -0.12em -0.34em -0.2em;
+  /* the deeper of the two plums: this ground is paler than any wedding
+     sky, and the mid tone reads as a watermark on it rather than as ink */
+  color: var(--plum-deep);
+  /* The halo is carried on the letters themselves — there is no plate and
+     no wash behind them, so this is the whole of the contrast. A script
+     this fine needs the rim doubled: two tight passes to cut the stroke out
+     of the paper, then two soft fields to lift it off. */
+  text-shadow:
+    0 1px 1px rgba(253, 248, 239, 0.98),
+    0 0 4px rgba(253, 248, 239, 0.95),
+    0 2px 18px rgba(255, 250, 240, 0.9),
+    0 0 44px rgba(255, 248, 236, 0.78);
+  /* THE START OF THE PULL-FOCUS. The name begins a little oversized and
+     well out of focus, and comes down onto its own size as it sharpens —
+     a lens finding it rather than a fade. GSAP tweens all three of these to
+     rest (see heroWordScore); they are declared here so the line is in its
+     opening state from the first paint, before any script runs.
+     The blur is deep on purpose: at 8px it read as a soft fade, and it is
+     the depth of it that makes the focus land. */
+  opacity: 0;
+  transform: translateY(30px) scale(1.08);
+  filter: blur(16px);
+}
+.hn-amp {
+  /* Snell throws its descenders (the p the name) and the flourish of its
+     capitals well outside the line box, so the "&" needs real air on both
+     sides or it is swallowed by the two names */
+  margin: clamp(14px, 2.4vh, 22px) 0 clamp(6px, 1.1vh, 11px);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 7.6vw, 2.3rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 0.9;
+  color: var(--gold-deep);
+  text-shadow: 0 1px 2px rgba(253, 248, 239, 0.95), 0 2px 14px rgba(255, 250, 240, 0.92);
+  opacity: 0;
+  transform: scale(0.72);
+  filter: blur(7px);
+}
+
+.hero-date {
+  /* Tangerine sets at line-height 0.84, so the descender of the "y" hangs
+     well below the name's box — this margin is the clearance for it, not
+     decoration. */
+  margin: clamp(14px, 2.6vh, 24px) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 5.7vw, 1.6rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--plum-deep);
+  text-shadow: 0 1px 12px rgba(253, 248, 239, 0.92);
+  opacity: 0;
+  transform: translateY(18px) scale(1.03);
+  filter: blur(8px);
+}
+.hd-amp { color: var(--gold-deep); font-style: normal; padding: 0 0.08em; }
+
+.hero-venue {
+  margin: clamp(9px, 1.9vh, 15px) 0 0;
+  font-family: var(--font-caps);
+  font-size: clamp(0.66rem, 3vw, 0.82rem);
+  font-weight: 500;
+  letter-spacing: 0.17em;
+  text-indent: 0.17em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--rose-deep);
+  text-shadow: 0 1px 12px rgba(253, 248, 239, 0.92);
+  opacity: 0;
+  transform: translateY(18px) scale(1.03);
+  filter: blur(8px);
+}
+
+/* A hairline under the venue, struck from the lamp's gold. It is DRAWN
+   — out from the centre, after the venue itself has landed — so the block
+   closes on a stroke rather than simply stopping. */
+.hero-venue::after {
+  display: block;
+  width: 54px;
+  height: 1px;
+  margin: clamp(12px, 2.4vh, 20px) auto 0;
+  content: "";
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.85;
+  transform: scaleX(0);
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+}
+.hero-venue.is-drawn::after { transform: scaleX(1); }
+
+/* The couple's KN crest under the venue, and their hashtag under that.
+   Both land after the venue, in the same pull-focus as the lines above
+   (see heroWordScore). The hashtag keeps its own capitals — the name, so it is never set in tracked caps. */
+.hero-logo {
+  display: block;
+  width: clamp(72px, 21vw, 96px);
+  height: auto;
+  margin: clamp(10px, 2vh, 18px) 0 0;
+  opacity: 0;
+  transform: translateY(18px) scale(1.03);
+  filter: blur(8px);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.hero-hashtag {
+  margin: clamp(6px, 1.2vh, 12px) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 4.7vw, 1.3rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-deep);
+  text-shadow: 0 1px 2px rgba(253, 248, 239, 0.95), 0 1px 12px rgba(253, 248, 239, 0.92);
+  opacity: 0;
+  transform: translateY(18px) scale(1.03);
+  filter: blur(8px);
+}
+
+
+/* ── the scroll cue ── */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  /* Set LOW on purpose. The garden fills the bottom third of the frame and
+     the birdbath and the pots sit right in the middle of it — the lawn at
+     the very bottom edge is the only quiet strip left, so the cue is put
+     there rather than at the usual height where it would land on the
+     topiary. Its halo does the rest. */
+  bottom: max(1.6dvh, 10px);
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+  transition: opacity 900ms ease, transform 900ms ease;
+  pointer-events: none;
+}
+/* a halo on the cue, never a plate — the light comes off the painting's own
+   pale floor and has no edge of its own */
+.scroll-cue::before {
+  position: absolute;
+  z-index: -1;
+  inset: -16px -30px;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    rgba(253, 248, 239, 0.86) 0%, rgba(253, 248, 239, 0.46) 48%, rgba(253, 248, 239, 0) 78%);
+  filter: blur(9px);
+}
+.hero-screen.is-cue .scroll-cue { opacity: 1; transform: translateX(-50%); }
+
+.scroll-cue-label {
+  color: var(--plum);
+  font-family: var(--font-caps);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(253, 248, 239, 0.95);
+}
+.scroll-arrows { display: grid; justify-items: center; height: 22px; }
+.scroll-arrows i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-right: 2px solid var(--plum);
+  border-bottom: 2px solid var(--plum);
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: scrollArrow 2.1s ease-in-out infinite;
+  filter: drop-shadow(0 1px 4px rgba(253, 248, 239, 0.9));
+}
+.scroll-arrows i:nth-child(2) { animation-delay: 0.22s; }
+.scroll-arrows i:nth-child(3) { animation-delay: 0.44s; }
+@keyframes scrollArrow {
+  0%   { opacity: 0; transform: rotate(45deg) translate(-4px, -4px); }
+  50%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(45deg) translate(4px, 4px); }
+}
+
+
+/* ============================================================
+   SECTION 3 — THE INVITATION  (the card on its chains)
+
+   Two paintings on the same 941×1672 frame as everything else: the blush
+   ground with the blossom and the lotus urns, and invitecard.webp — the
+   card hung on gold chains from the awning.
+   ============================================================ */
+.invite-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  /* the tall-viewport value, so the section still fills the screen once the
+     address bar has slid away; svh above is the fallback */
+  min-height: 100lvh;
+  overflow: hidden;
+  /* ── the ground, in TWO layers ──
+     Drawn at the section's own width, so it is always at the card's scale.
+
+     This used to be one image, invitebg-tall.webp, which was the painting
+     with its floor carried on down to 941x3200. Below the painting every
+     one of those 1528 rows was IDENTICAL — the same median row repeated,
+     drift 0.00 — and a phone pays for that in decoded pixels: 11.5 MB of
+     bitmap to hold one row of grain over and over. Which mattered, because
+     WebKit throws decoded images away under memory pressure and does not
+     always get them back, and the two biggest go first: the card and this.
+     That is what turned the section white a few seconds in.
+
+     So: the painting is its own file, cropped just past where it ends, and
+     the floor below it is ONE eight-pixel slice of that same row, tiled.
+     Same grain, same colour, 6.06 MB instead of 11.49.
+
+     ORDER MATTERS — the first layer paints on top. The painting sits over
+     the tiled floor, and the floor runs the whole height behind it.
+     A flat fill cannot replace the strip: it matches the colour but not
+     the grain, and a screen of dead flat cream under a watercolour garden
+     reads as the background turning white. The colour below is the last
+     resort if neither image loads.
+
+     ?v= on both: the tall file was once removed and restored under its own
+     name, and a cache keys on the url, so a device could sit on a copy that
+     no longer decodes. The stylesheet's own ?v= does NOT cover this — each
+     url is cached separately. Bump these whenever the art is replaced. */
+  background-color: #ece0cd;
+  background-image:
+    url("assets/invite/invitebg-head.webp?v=1"),
+    url("assets/invite/invitebg-strip.webp?v=1");
+  background-repeat: no-repeat, repeat-y;
+  background-position: center top, center top;
+  background-size: 100% auto, 100% auto;
+  isolation: isolate;
+}
+
+/* ── invite → mayra seam ── #e2dbd4 = midpoint of the invite floor
+   (#eddcc8) and the mayra sky (#d6d9e0), sampled off the rendered page.
+   Same device as the event cards: a soft band of the colour the two
+   paintings share on the row they meet, so the invitation's garden floor
+   drains into the mehendi sky instead of cutting on a hard edge. */
+.invite-screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: clamp(74px, 12vh, 138px);
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #e2dbd4 0%, transparent 44%),
+    linear-gradient(0deg, #e2dbd4 0%, transparent 100%);
+}
+
+/* ── the art box ──
+   THIS BOX IS THE PAINTING, exactly: the art's own 941:1672 ratio, locked
+   to the section's WIDTH. The ground behind it is drawn by the section at
+   the same width, so the two are always at the same scale and the card sits
+   where it was painted, with the margins it was painted with, at every
+   window size.
+
+   In the flow, not absolute. The section is only min-height:100lvh, so on a
+   short wide-ish window — 414x700, say — the painting is taller than the
+   viewport, and absolute plus the overflow:hidden above used to cut the
+   urns off its bottom edge. In the flow it pushes the section instead.
+
+   Never make this "cover". Cover crops the sides on a narrow window, and
+   past a ratio of about 0.42 — a tall phone, or the 480px desktop column in
+   a tall window — it eats into the card itself and takes the words with
+   it. That was the bug. */
+.invite-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 941 / 1672;
+  /* lets --u below be a hundredth of the ARTWORK's width, with no JS */
+  container-type: inline-size;
+}
+
+.inv-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── the hang, and the sway ──
+   The card is LOWERED onto its chains, and then it never quite stops.
+
+   EVERYTHING that moves lives in here — the card AND its words — because
+   text left standing on a card that is settling is the one thing that would
+   give the whole trick away. The origin is up at the chains.
+
+   The sway is half a degree, over twelve seconds. Those two numbers are a
+   pair and neither means much alone: it is a real, visible movement, but
+   spread so thin that a guest reading the names never sees the line they
+   are on move. Shorten the period and this immediately becomes a card you
+   cannot read off.
+
+   It also TRANSLATES, not just rotates. A sign on two chains does not
+   pivot about a point the way a pendulum does — the chains carry it
+   sideways and it stays roughly level, which is why the shift and the
+   turn here are in phase and the turn is the smaller of the two. */
+.inv-swing {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 19%;
+  opacity: 0;
+  /* NO will-change, for the reason spelled out on .pt below — and here it
+     was worse than a wasted layer. This box wraps the 941x1672 card AND the
+     whole text block, so promoting it holds a texture the size of the entire
+     section: on a 390px phone at DPR 3 that is a 1170x2079 surface, ~9.7 MB,
+     and will-change held it from PAGE LOAD — before the observer has even
+     revealed the section, while the guest is still on the intro. It animates
+     from the reveal onward, so it gets promoted then anyway. */
+}
+.invite-screen.is-revealed .inv-swing {
+  opacity: 1;
+  animation:
+    invHang 2600ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    invDrift 12s ease-in-out 2600ms infinite;
+}
+@keyframes invHang {
+  0%   { opacity: 0; transform: translateY(-16px) rotate(-1.1deg); }
+  35%  { opacity: 1; }
+  60%  { transform: translateY(0) rotate(0.34deg); }
+  80%  { transform: rotate(-0.13deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+/* Starts and ends at dead level, which does two jobs: the loop has no seam,
+   and it picks up exactly where invHang set the card down — at half a
+   degree, a mismatch there would land as a visible flinch.
+
+   NOT `alternate`, and the swings get smaller across the cycle — 0.50,
+   0.44, 0.32, 0.19 — so it reads as one breath of air dying away rather
+   than a metronome. Every stop is a real turning point, which is what lets
+   ease-in-out sit on it: the card is slowest at the ends of its travel,
+   the way anything hanging is. */
+@keyframes invDrift {
+  0%   { transform: translateX(0)      rotate(0deg); }
+  16%  { transform: translateX(0.52%)  rotate(0.50deg); }
+  40%  { transform: translateX(-0.46%) rotate(-0.44deg); }
+  62%  { transform: translateX(0.34%)  rotate(0.32deg); }
+  82%  { transform: translateX(-0.20%) rotate(-0.19deg); }
+  100% { transform: translateX(0)      rotate(0deg); }
+}
+
+/* The shadow settles as the card comes down — wide and soft while it is
+   still in the air, tight and close once it is hanging. It is on the CARD
+   and not on .inv-swing, or the filter would take the words with it. */
+.invite-screen.is-revealed .inv-card {
+  animation: invCardSettle 2600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes invCardSettle {
+  0%   { filter: blur(6px) drop-shadow(0 22px 30px rgba(122, 84, 72, 0.18)); }
+  55%  { filter: blur(0)   drop-shadow(0 12px 18px rgba(122, 84, 72, 0.14)); }
+  100% { filter: blur(0)   drop-shadow(0 7px 13px rgba(122, 84, 72, 0.12)); }
+}
+
+/* ── the painted paper ──
+   Measured off invitecard.webp's alpha, and now simple percentages: the art
+   box above IS the painting, so these land on the card's paper at every
+   window size with no script involved. --u is a hundredth of the artwork's
+   width, so the type holds its proportion of the card the way ink would.
+   (placeInviteFrame() still sets --u in px for anything without container
+   queries; the two agree.) */
+.invite-frame {
+  position: absolute;
+  left: 12.54%;
+  top: 18.72%;
+  width: 73.75%;
+  height: 68.36%;
+  z-index: 2;
+  --u: 1cqw;
+  pointer-events: none;
+}
+
+.invite-content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  /* in --u, so the margins hold their proportion of the card at every size */
+  /* more at the foot than the head: the card's border ornament rises
+     into the paper along the bottom edge, and the closing line must clear it */
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 3.4) calc(var(--u) * 8.2);
+  text-align: center;
+}
+
+/* ── Ganesha, at the top of the card ── */
+.inv-ganesha {
+  display: block;
+  width: calc(var(--u) * 14);
+  height: auto;
+  margin: 0 0 calc(var(--u) * 1.5);
+  opacity: 0;
+  transform: translateY(6px) scale(0.86);
+  filter: blur(9px);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ── "With the blessings of" ──
+   The tracking settles rather than the line sliding: caps opening out of a
+   wide letter-space read as an inscription being struck, not a label
+   arriving. */
+.inv-eyebrow {
+  margin: 0 0 calc(var(--u) * 2);
+  font-family: var(--font-caps);
+  font-size: calc(var(--u) * 2.35);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;   /* centred tracked caps hang a gap off the end */
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  opacity: 0;
+}
+
+/* ── the families ── */
+.inv-elders {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 3.05);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.008em;
+  color: var(--plum);
+  text-wrap: balance;   /* if the measure forces a wrap, halve it evenly */
+  opacity: 0;
+  transform: translateY(10px);
+}
+/* The grandparents a step lighter than the parents: on a card that reads
+   as a descent into the names and a climb back out of them, weight is what
+   marks the generation, not size. */
+.inv-elders--gp1,
+.inv-elders--gp2 { font-weight: 500; }
+.inv-elders--p1,
+.inv-elders--p2  { font-weight: 600; }
+
+/* Each name carries its own two lines directly beneath it — grandparents,
+   then parents. The first clears the tail of a descender, which the script
+   draws well below its line box; the second sits close, as one thought. */
+.inv-elders--gp1,
+.inv-elders--gp2 { margin-top: calc(var(--u) * 1.4); }
+.inv-elders--p1,
+.inv-elders--p2  { margin-top: calc(var(--u) * 1.1); }
+
+/* ── "S/O" / "G/S/O" ──
+   Set inside the line, not on one of their own: the family wrote each of
+   these as a single sentence and it reads as one. Rose caps a size down,
+   so the label is plainly a label and the names are plainly the names.
+
+   Tracked far tighter than the other caps on this card. These are three
+   and five characters, half of them slashes, and at the 0.22em the kin
+   lines used to carry they came apart into loose letters with gaps around
+   the strokes. At 0.06em "G/S/O" still reads as one mark. */
+.inv-of {
+  font-family: var(--font-caps);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+}
+
+/* ── the courtesy lines, a word at a time ── */
+.inv-request {
+  margin: calc(var(--u) * 0.6) 0 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 3.2);
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* the closing wish under both families, in the italic the request used to
+   be set in — so the card opens upright and signs off in a softer hand */
+.inv-closing {
+  margin: calc(var(--u) * 3.2) 0 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 2.85);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.36;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* laid out in the flow from the start and only lifted into place, so the
+   line's measure — and its centring — never move */
+.inv-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+/* ── the names ── */
+.inv-names {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin: calc(var(--u) * 2.4) 0 0;
+  font-weight: 400;
+}
+.inv-names--second { margin-top: calc(var(--u) * 1.9); }
+.in-line {
+  /* Snell Roundhand, the hero's hand, at the hero's own proportions: it is
+     drawn larger in its em than Tangerine, so the size comes down (by the
+     same 17 -> 14.2 the hero took) and the leading opens for its loops.
+     No halo here: the card is flat cream, and a glow on dark ink over pale
+     paper only fogs it. */
+  font-family: var(--font-names);
+  font-size: calc(var(--u) * 8.9);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.5px currentColor;
+  /* Snell's entry and exit strokes (the loop the name's "l", the N's
+     lead-in) run well past the glyph advance. Pad the box out to hold
+     them and pull it back with an equal negative margin, so the layout is
+     unchanged but nothing that paints the box (the blur during the reveal)
+     can trim a letter. */
+  padding: 0.12em 0.34em 0.2em;
+  margin: -0.12em -0.34em -0.2em;
+  color: var(--plum-deep);
+  opacity: 0;
+  transform: translateY(14px);
+}
+.in-amp {
+  margin: calc(var(--u) * 2.1) 0 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 3.9);
+  letter-spacing: 0.03em;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 0.9;
+  color: var(--gold-deep);
+  opacity: 0;
+  transform: scale(0.86);
+}
+
+/* ── the choreography ──
+   Every delay is declared here, in one place, as --d, and the whole
+   sequence runs off the single class the observer adds when the card comes
+   into view — nothing is driven by a chain of timers that can drift. The
+   words carry their own index and step off their line's delay.
+   It all starts while the card is still rocking, so the invitation reads as
+   being written on a card that is settling, not after it has stopped. */
+.invite-screen.is-revealed .inv-ganesha {
+  animation: invGanesha 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards var(--d, 700ms);
+}
+.invite-screen.is-revealed .inv-eyebrow {
+  animation: invEyebrow 1300ms cubic-bezier(0.16, 1, 0.3, 1) forwards var(--d, 1100ms);
+}
+
+/* ── the invocation under Ganesha (Navya & Karan) ──
+   "Shri Ganeshay Namah" (and, on the groom's card, "Jay Shri Ram"), as
+   the family's own brief opens. Set smaller than the eyebrow and in the
+   card's maroon so it reads as a prayer, not a heading. */
+.inv-invoke {
+  margin: calc(var(--u) * -0.8) 0 calc(var(--u) * 2.2);
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 2.9);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #8a3a4a;
+  opacity: 0;
+}
+.inv-invoke .inv-invoke-sep { margin: 0 0.45em; color: var(--gold-deep); }
+.invite-screen.is-revealed .inv-invoke {
+  animation: invRise 1000ms cubic-bezier(0.16, 1, 0.3, 1) forwards 900ms;
+}
+
+/* down the bride's side, into the names, and back up the groom's */
+.invite-screen.is-revealed .inv-elders {
+  animation: invRise 1000ms cubic-bezier(0.16, 1, 0.3, 1) forwards var(--d, 1400ms);
+}
+.invite-screen.is-revealed .inv-elders--gp1 { --d: 3150ms; }
+.invite-screen.is-revealed .inv-elders--p1  { --d: 3450ms; }
+.invite-screen.is-revealed .inv-elders--gp2 { --d: 4750ms; }
+.invite-screen.is-revealed .inv-elders--p2  { --d: 5050ms; }
+
+/* --wi is set on each word by splitWords(); --d is the line's own start.
+   The stagger is 48ms, not 56 — these two lines are longer than the ones
+   they replaced, and at 56 the second was still being written when the
+   names were due to land on top of it. */
+.invite-screen.is-revealed .inv-word {
+  animation: invWord 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards
+             calc(var(--d, 1300ms) + var(--wi, 0) * 44ms);
+}
+.invite-screen.is-revealed .inv-closing .inv-word { --d: 5500ms; }
+
+/* first/last-of-type, NOT nth-of-type: the ampersand is a <span> too, so
+   nth-of-type(2) lands on it and leaves the second name undelayed */
+.invite-screen.is-revealed .in-line {
+  animation: invNameRise 1400ms cubic-bezier(0.16, 1, 0.3, 1) forwards var(--d, 2600ms);
+}
+.invite-screen.is-revealed .inv-names--second .in-line { --d: 4200ms; }
+.invite-screen.is-revealed .in-amp {
+  animation: invAmp 1100ms ease forwards 3900ms;
+}
+
+@keyframes invGanesha {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.86); filter: blur(9px); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0)   scale(1);    filter: none; }
+}
+/* the caps close from a wide inscription onto their set tracking */
+@keyframes invEyebrow {
+  0%   { opacity: 0; letter-spacing: 0.62em; text-indent: 0.62em; }
+  100% { opacity: 1; letter-spacing: 0.24em; text-indent: 0.24em; }
+}
+@keyframes invRise {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes invWord {
+  0%   { opacity: 0; transform: translateY(7px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes invNameRise {
+  0%   { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0);    filter: none; }
+}
+@keyframes invAmp {
+  0%   { opacity: 0; transform: scale(0.86) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1)    rotate(0deg); }
+}
+
+
+/* ============================================================
+   THE PETAL SHOWER
+
+   Two boxes per petal, for the same reason the bird has four: falling and
+   fluttering are different motions and want different easing. .pt carries
+   the DESCENT — near-constant, because a petal reaches its terminal speed
+   almost at once and then just comes down — and .pt-i carries the flutter
+   it does on the way, swinging side to side and turning over.
+
+   Everything a single petal needs is a custom property set by initPetals()
+   at spawn: how far it has to fall to reach the lotus line, how far it
+   drifts, how long it takes, how wide it swings. The stylesheet holds the
+   choreography, the script holds only the numbers.
+   ============================================================ */
+.inv-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;           /* nothing falls out of the painting */
+  pointer-events: none;
+}
+
+.pt {
+  position: absolute;
+  /* NO will-change here, deliberately. There are up to thirty of these at
+     once, and will-change forces a compositor layer per element for as long
+     as it is set — thirty promoted layers in one section is how you run a
+     phone out of texture memory, and when that happens the browser stops
+     painting the section rather than painting it wrong. It buys nothing
+     either way: these animate from the moment they exist, so they are
+     promoted regardless. will-change is for what is ABOUT to move. */
+  /* two animations, and the ORDER matters: both touch opacity, and the
+     later one in the list wins while it is running. ptFall fades the petal
+     in and holds it lit; ptFade takes the property over at the end and
+     puts it out. */
+  animation:
+    ptFall var(--dur) linear forwards,
+    ptFade 1800ms ease var(--fade-at) forwards;
+}
+.pt-i {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: ptSway var(--sd) ease-in-out var(--si) alternate forwards;
+}
+
+/* The last stretch covers six percent of the drop in eighteen percent of
+   the time, which is the settle — it slows into the line rather than
+   stopping dead on it. The rest is linear on purpose: a petal does not
+   accelerate the way a dropped stone does.
+
+   IT FALLS TRANSLUCENT AND LANDS SOLID, and that is not only prettiness.
+   The whole shower crosses the card on its way down, and at full strength
+   the petals sat squarely on the couple's names — which is the one thing
+   on this page nothing is allowed to obscure. Half-lit they pass over the
+   words like something moving past, then come up to full as they settle
+   on the ground, where there is nothing to read. */
+@keyframes ptFall {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  7%   { opacity: 0.5; }
+  82%  { transform: translate(calc(var(--dx) * 0.88), calc(var(--fall) * 0.94)); opacity: 0.62; }
+  100% { transform: translate(var(--dx), var(--fall)); opacity: 0.92; }
+}
+@keyframes ptFade {
+  to { opacity: 0; }
+}
+/* An ODD iteration count, so it ends on the far side of its swing and
+   `forwards` leaves it there — a petal that lands back at dead centre
+   every time reads as mechanical. scaleX is the petal turning edge-on as
+   it goes over; it is cheaper than a real flip and, on a watercolour this
+   soft, indistinguishable from one. */
+@keyframes ptSway {
+  from { transform: translateX(calc(var(--sw) * -1)) rotate(var(--r0)) scaleX(1); }
+  to   { transform: translateX(var(--sw))            rotate(var(--r1)) scaleX(0.72); }
+}
+
+
+/* ============================================================
+   THE PARAKEET, ACROSS THE TOP
+
+   FOUR nested boxes, one moving part each. That nesting is not
+   housekeeping — it is the only way this reads as flight.
+
+   A transform REPLACES a transform, so two motions cannot share an
+   element. But the real reason for the split is easing: crossing the
+   frame wants LINEAR, because a bird covers ground at one steady speed
+   and any easing on it reads as the bird speeding up and slowing down.
+   Rising and falling wants the opposite — velocity has to come to zero at
+   the top of a swoop and at the bottom of it. Put both on one element and
+   one timing function has to serve both; linear then gives the vertical
+   path hard corners, a zigzag, which is exactly what stops it looking
+   like flying. So:
+
+     .inv-bird   across the frame     LINEAR
+     .ib-glide   the long swoop, bank EASED, one clock with the flight
+     .ib-bob     the per-beat lift    EASED, one clock with the wings
+     .ib-sheet   the wingbeat         STEPPED
+
+   The two vertical motions compose because they are nested, and they are
+   separate because they are on different clocks: the swoop belongs to the
+   crossing, the lift belongs to the wingbeat.
+   ============================================================ */
+.inv-bird {
+  position: absolute;
+  left: 0;
+  top: 6%;
+  z-index: 3;                 /* in front of the card, not behind it */
+  width: min(24cqw, 128px);
+  /* ONE shadow, doing both jobs. It is a green bird passing over a green
+     awning and this halo is the whole of what keeps it off that ground —
+     but a filter re-rasterises the box it is on, so a second stacked
+     shadow was paying twice for it on every sprite step. */
+  filter: drop-shadow(0 1px 5px rgba(253, 248, 239, 0.92));
+  /* no will-change: it is already animating, so it is already promoted */
+}
+
+/* ── across ──
+   Linear, and the X figures step evenly — 32cqw per 10% of the cycle — so
+   there is no acceleration anywhere in the crossing.
+
+   It crosses in the first 40% and spends the rest parked off the right
+   edge, where .invite-screen's overflow:hidden has it. That pause is
+   deliberate: a bird crossing every five seconds for ever is a
+   distraction on something the guest is trying to read. */
+/* BACKWARDS, and it is not optional. During an animation-delay an element
+   renders its BASE style, not the 0% keyframe — so for the first 1.4s the
+   bird sat parked at left:0, in plain sight in the corner of the painting,
+   and then snapped off-screen the instant the delay elapsed. backwards
+   holds the 0% keyframe through the delay, which is off the left edge
+   where he belongs. (It also stops the petal emitter shedding from that
+   parked position, since the gate in initPetals() reads his live rect.) */
+.invite-screen.is-revealed .inv-bird {
+  animation: ibFly 13s linear infinite 1400ms backwards;
+}
+@keyframes ibFly {
+  0%   { transform: translateX(-26cqw); }
+  10%  { transform: translateX(  6cqw); }
+  20%  { transform: translateX( 38cqw); }
+  30%  { transform: translateX( 70cqw); }
+  40%  { transform: translateX(102cqw); }
+  100% { transform: translateX(102cqw); }
+}
+
+/* ── the swoop ──
+   One shallow dip and a climb out of it, over the whole crossing, rather
+   than the four little rises and falls this used to have — at that rate
+   the bird read as bobbing on a string. ease-in-out puts the turn at the
+   bottom of the dip where a bird's turn actually is.
+
+   The bank goes with it, and the sign matters: the bird faces right, so a
+   POSITIVE rotation is nose-down. Nose down into the dip, level at the
+   bottom, nose up climbing out. */
+.ib-glide { display: block; }
+.invite-screen.is-revealed .ib-glide {
+  animation: ibGlide 13s ease-in-out infinite 1400ms backwards;
+}
+@keyframes ibGlide {
+  0%   { transform: translateY(-2cqw)   rotate(4deg); }
+  20%  { transform: translateY( 3.5cqw) rotate(0deg); }
+  40%  { transform: translateY(-1.5cqw) rotate(-4deg); }
+  100% { transform: translateY(-1.5cqw) rotate(-4deg); }
+}
+
+/* ── the lift, once per beat ──
+   Small, and on the WINGBEAT's clock, not the flight's. A bird is pushed
+   up by its downstroke and sinks on the recovery, so the body has to move
+   at exactly the rate the wings do; when the two ran on unrelated clocks
+   the wings looked stuck on rather than attached.
+
+   The phase is read off the strip: poses 4 and 5 are the downstroke and
+   the bottom of it, so the lift peaks at 80% — just after the wings have
+   driven down — and the low point sits at 30%, where they are still on
+   their way up. Amplitude stays under a percent of the artwork; this is
+   the difference between alive and twitching. */
+.ib-bob { display: block; }
+.invite-screen.is-revealed .ib-bob {
+  animation: ibBob 480ms ease-in-out infinite 1400ms;
+}
+@keyframes ibBob {
+  0%   { transform: translateY( 0.35cqw); }
+  30%  { transform: translateY( 0.75cqw); }
+  80%  { transform: translateY(-0.75cqw); }
+  100% { transform: translateY( 0.35cqw); }
+}
+
+/* the window onto one cell of the strip */
+.ib-window {
+  display: block;
+  width: 100%;
+  aspect-ratio: 193 / 234;    /* one cell of parrot_flying.webp */
+  overflow: hidden;
+}
+.ib-sheet {
+  display: block;
+  width: 600%;                /* six cells wide */
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ── the wingbeat ──
+   translateX(-100%) of a strip six cells wide is exactly six cells, so
+   steps(6) lands on cell 0,1,2,3,4,5 and nothing else. Doing this with
+   background-position percentages does NOT work: 0%–100% spreads six
+   frames across five gaps and the last cell never shows.
+
+   480ms for the six is 12.5 poses a second — the rate hand-drawn animation
+   has always been shot at, and the reason for it is that the eye fuses
+   held drawings from about twelve a second and reads them as motion. The
+   560ms this used to run at was 10.7, which is just under that line, and
+   the wings read as six pictures rather than one movement.
+
+   It shares its 480ms and its 1400ms delay with .ib-bob above, so the
+   lift and the downstroke stay locked together for good. Change one and
+   you MUST change the other. */
+.invite-screen.is-revealed .ib-sheet {
+  animation: ibFlap 480ms steps(6) infinite 1400ms;
+}
+@keyframes ibFlap {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+/* ============================================================
+   MUSIC TOGGLE  —  the gramophone
+   The icon carries its own sage, cream and gold, so it needs no plate
+   behind it: the art is cut out (real alpha) and sits straight on the
+   film, lifted off the ground by a drop shadow rather than a box.
+   The horn faces LEFT — the arcs ride out of that bell.
+   ============================================================ */
+.music-btn {
+  position: fixed;
+  right: clamp(10px, 3.4vw, 24px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(10px, 3.4vw, 24px));
+  z-index: 60;
+  width: clamp(56px, 15vw, 70px);
+  height: clamp(56px, 15vw, 70px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  /* held back until the hero brings it in — see showMusicControl() */
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.music-btn.is-ready { opacity: 1; }
+.music-btn[hidden]  { display: none; }
+
+/* The painting already fills ~80% × 100% of its frame (unlike Joyston's
+   gramophone, which sat in a wide empty margin), so it is only nudged
+   up a hair. A 142% blow-up would walk the horn off the tap target. */
+.mb-horn {
+  position: absolute;
+  left: -4%;
+  top: -3%;
+  width: 108%;
+  height: 108%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 7px rgba(71, 46, 66, 0.42));
+  transition: opacity 400ms ease, filter 400ms ease;
+}
+
+/* The arcs are struck at the mouth of the horn and ride outward on its
+   axis. The bell lip sits at ~18.5% / 35.5% of the art; after the 108%
+   nudge that lands at ~16% / 35% of the button. The bordered quadrant
+   is the upper-LEFT one — exactly the way this bell faces. */
+.mb-wave {
+  position: absolute;
+  left: 16%;
+  top: 32%;
+  width: 42%;
+  height: 42%;
+  margin: -21% 0 0 -21%;
+  border: 2px solid var(--gold-deep);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: hornWave 2.1s ease-out infinite;
+}
+.mb-wave:nth-of-type(1) { animation-delay: 0s; }
+.mb-wave:nth-of-type(2) { animation-delay: 0.7s; }
+.mb-wave:nth-of-type(3) { animation-delay: 1.4s; }
+
+@keyframes hornWave {
+  0%   { transform: rotate(14deg) scale(0.34); opacity: 0; }
+  18%  { opacity: 0.85; }
+  100% { transform: rotate(14deg) scale(1.55); opacity: 0; }
+}
+
+/* Silenced: the horn goes quiet and dims, nothing rides out of it.
+   The animation is removed outright rather than paused — a paused
+   animation still holds its keyframe's opacity, which beats any plain
+   declaration and leaves an arc frozen at the bell. */
+.music-btn.is-muted .mb-wave { animation: none; opacity: 0; }
+.music-btn.is-muted .mb-horn {
+  opacity: 0.5;
+  filter: drop-shadow(0 2px 5px rgba(71, 46, 66, 0.28)) saturate(0.45);
+}
+
+
+/* ============================================================
+   DESKTOP — the artwork is a 9:16 sheet, so the desktop view is the
+   phone layout held in a centred column with the paper's own tone in the
+   gutters. Every fixed overlay has to be re-pinned onto the column by
+   hand; position:fixed does not inherit the column's box.
+   ============================================================ */
+/* ============================================================
+   EVENTS
+   Six full-viewport paintings. Each card is its own palette, driven
+   by the --ev-* custom properties set on it. Five are films that
+   already carry their own lanterns, blossom and chandeliers, so the
+   type sits on the open sky with only its own halo for legibility.
+   Baraat is the one still card: a bg/fg pair (.ev-fg stacked over
+   .ev-bg, same crop and scale so the two stay co-registered) — a
+   bougainvillea branch hung over the procession art's lower-right
+   corner.
+   ============================================================ */
+.events { position: relative; width: 100%; }
+
+.ev-card {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sky, #f4e8da);
+}
+
+/* ══════════════════════════════════════════
+   THE SEAM DISSOLVE
+   A soft band pinned to each edge, painted in the midpoint of the two
+   paintings that meet there. Both sides arrive at the same colour on
+   the row they share, so there is no step across it. Depth is clamped
+   in px, never a percentage: these cards are ~800px tall and even 12%
+   of that is a wash deep enough to drain the colour out of the painting.
+   ══════════════════════════════════════════ */
+.ev-art::before, .bl-art::before,
+.ev-art::after,  .bl-art::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Smoothstep alpha (flat at BOTH ends) instead of two stacked linear
+   ramps: a linear ramp arrives sloping on one side of the join and flat
+   on the other, which reads as a faint line even when the colours match.
+   Each edge carries its own depth (--seam-top-h / --seam-bot-h) because
+   the night/day joins need a long ramp on one side and a short one on the
+   side where the type sits. The band runs 2px PAST the edge so the
+   boundary row is solid seam colour, not 98% of it. */
+.ev-art::before, .bl-art::before {
+  top: -2px;
+  height: calc(var(--seam-top-h, clamp(74px, 12vh, 138px)) + 2px);
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--seam-top) 100%, transparent) 0%,
+      color-mix(in srgb, var(--seam-top) 97.2%, transparent) 10%,
+      color-mix(in srgb, var(--seam-top) 89.6%, transparent) 20%,
+      color-mix(in srgb, var(--seam-top) 78.4%, transparent) 30%,
+      color-mix(in srgb, var(--seam-top) 64.8%, transparent) 40%,
+      color-mix(in srgb, var(--seam-top) 50%, transparent) 50%,
+      color-mix(in srgb, var(--seam-top) 35.2%, transparent) 60%,
+      color-mix(in srgb, var(--seam-top) 21.6%, transparent) 70%,
+      color-mix(in srgb, var(--seam-top) 10.4%, transparent) 80%,
+      color-mix(in srgb, var(--seam-top) 2.8%, transparent) 90%,
+      color-mix(in srgb, var(--seam-top) 0%, transparent) 100%);
+}
+.ev-art::after, .bl-art::after {
+  bottom: -2px;
+  height: calc(var(--seam-bot-h, clamp(74px, 12vh, 138px)) + 2px);
+  background: linear-gradient(0deg,
+      color-mix(in srgb, var(--seam-bot) 100%, transparent) 0%,
+      color-mix(in srgb, var(--seam-bot) 97.2%, transparent) 10%,
+      color-mix(in srgb, var(--seam-bot) 89.6%, transparent) 20%,
+      color-mix(in srgb, var(--seam-bot) 78.4%, transparent) 30%,
+      color-mix(in srgb, var(--seam-bot) 64.8%, transparent) 40%,
+      color-mix(in srgb, var(--seam-bot) 50%, transparent) 50%,
+      color-mix(in srgb, var(--seam-bot) 35.2%, transparent) 60%,
+      color-mix(in srgb, var(--seam-bot) 21.6%, transparent) 70%,
+      color-mix(in srgb, var(--seam-bot) 10.4%, transparent) 80%,
+      color-mix(in srgb, var(--seam-bot) 2.8%, transparent) 90%,
+      color-mix(in srgb, var(--seam-bot) 0%, transparent) 100%);
+}
+
+.ev-art, .bl-art { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.ev-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ev-bg { z-index: 0; transform: scale(1.04); }
+.ev-fg { z-index: 1; transform: scale(1.04); }
+video.ev-bg {
+  pointer-events: none;
+  background: var(--sky);
+}
+.ev-card.is-visible video.ev-bg { animation: none; transform: scale(1.04); }
+video.ev-bg::-webkit-media-controls,
+video.ev-bg::-webkit-media-controls-enclosure { display: none !important; }
+
+/* ── the couple, standing on the empty stage ──
+   mehendi_bg and sangeet_bg are both painted as an EMPTY set — a pergola
+   with its floor cushions, an aisle with its candlelit arch — built to
+   take a couple standing on the open floor at the bottom of the frame,
+   not to be read on their own. The illustration is a cut-out couple (own
+   transparent art, not tied to the film's own coordinate space the way
+   the hero lamp or the wedding dome are), so it is placed as a flex
+   overlay anchored to the "floor" band rather than mapped in percentages
+   of the painting. z-index:2 keeps it inside .ev-art's own stacking
+   context, above the film (0) but still behind the motes/stars (3, a
+   sibling context) — the marigold dust and starlight pass in FRONT of
+   the couple, which is what reads as depth instead of a sticker.
+   Breathing, not walking: a slow lift-and-settle, so the two of them
+   read as present rather than looping through a gesture. */
+.ev-subject {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24svh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1300ms ease 280ms;
+}
+.ev-card.is-visible .ev-subject { opacity: 1; }
+.ev-subject-img {
+  display: block;
+  width: min(46vw, 210px);
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ev-card.is-visible .ev-subject-img {
+  animation: evSubjectFloat 6.5s ease-in-out infinite;
+}
+@keyframes evSubjectFloat {
+  0%, 100%  { transform: translateY(0); }
+  50%       { transform: translateY(-9px); }
+}
+/* daylight pergola: a soft ground shadow keeps the two of them planted on
+   the floor cushions rather than looking pasted on. Mehendi carries more
+   text above the couple than any other card (time, verse, Bhaat & Gaur,
+   its own time, note) so the stage is given LESS height to work with —
+   set lower and a shade smaller than the shared default, or the two of
+   them stand shoulder to shoulder with "Followed by Lunch". */
+.ev-card--mehendi .ev-subject {
+  padding-bottom: 8svh;
+}
+.ev-card--mehendi .ev-subject-img {
+  width: min(40vw, 185px);
+  filter: drop-shadow(0 16px 20px rgba(84, 58, 34, 0.24));
+}
+/* the night stage: no shadow reads against near-black, so the couple
+   gets the chandeliers' own warm light instead, wrapped around them.
+   Sized down and dropped almost to the aisle floor — at the shared
+   default the couple read as floating over the candlelit arch instead
+   of standing on it. */
+.ev-card--sangeet .ev-subject {
+  padding-bottom: 3svh;
+}
+.ev-card--sangeet .ev-subject-img {
+  width: min(32vw, 145px);
+  filter: drop-shadow(0 0 30px rgba(232, 194, 122, 0.4)) drop-shadow(0 10px 18px rgba(5, 8, 17, 0.5));
+}
+
+/* ── marigold motes ── */
+.ev-motes, .ev-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ev-motes span {
+  position: absolute;
+  width: var(--mote-size, 5px);
+  height: var(--mote-size, 5px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 160, 0.95), rgba(228, 148, 52, 0.55) 56%, transparent 76%);
+  opacity: 0;
+}
+.ev-motes--lilac span {
+  background: radial-gradient(circle, rgba(236, 214, 228, 0.95), rgba(176, 132, 158, 0.5) 56%, transparent 76%);
+}
+.ev-card.is-visible .ev-motes span {
+  animation: evMoteRise var(--mote-duration, 11s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+.ev-motes span:nth-child(1) { left: 14%; top: 62%; --mote-size: 6px; --mote-duration: 11s;   --mote-delay: -2s; }
+.ev-motes span:nth-child(2) { left: 32%; top: 74%; --mote-size: 4px; --mote-duration: 13.5s; --mote-delay: -7s; }
+.ev-motes span:nth-child(3) { left: 58%; top: 68%; --mote-size: 5px; --mote-duration: 12s;   --mote-delay: -4s; }
+.ev-motes span:nth-child(4) { left: 78%; top: 79%; --mote-size: 4px; --mote-duration: 14.5s; --mote-delay: -9s; }
+.ev-motes span:nth-child(5) { left: 45%; top: 84%; --mote-size: 6px; --mote-duration: 10.5s; --mote-delay: -6s; }
+.ev-motes span:nth-child(6) { left: 88%; top: 58%; --mote-size: 3px; --mote-duration: 15s;   --mote-delay: -11s; }
+@keyframes evMoteRise {
+  0%, 100% { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.7); }
+  22%      { opacity: 0.75; }
+  60%      { opacity: 0.5;  transform: translate3d(14px, -14svh, 0) scale(1); }
+  85%      { opacity: 0.16; transform: translate3d(-6px, -23svh, 0) scale(0.84); }
+}
+
+/* ── stars (Tilak & Sangeet) ── */
+.ev-stars span {
+  position: absolute;
+  width: var(--star-size, 3px);
+  height: var(--star-size, 3px);
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 0 8px rgba(255, 252, 240, 0.9);
+  opacity: 0;
+}
+.ev-card.is-visible .ev-stars span {
+  animation: evStarTwinkle var(--star-duration, 4s) ease-in-out var(--star-delay, 0s) infinite;
+}
+.ev-stars span:nth-child(1) { left: 18%; top: 10%; --star-size: 3px; --star-duration: 4.2s; --star-delay: -0.5s; }
+.ev-stars span:nth-child(2) { left: 63%; top:  7%; --star-size: 4px; --star-duration: 5.1s; --star-delay: -2.4s; }
+.ev-stars span:nth-child(3) { left: 82%; top: 16%; --star-size: 3px; --star-duration: 3.8s; --star-delay: -1.2s; }
+.ev-stars span:nth-child(4) { left: 41%; top: 21%; --star-size: 2px; --star-duration: 5.6s; --star-delay: -3.6s; }
+.ev-stars span:nth-child(5) { left: 91%; top: 31%; --star-size: 3px; --star-duration: 4.6s; --star-delay: -0.9s; }
+.ev-stars span:nth-child(6) { left:  7%; top: 27%; --star-size: 3px; --star-duration: 6s;   --star-delay: -4.3s; }
+.ev-stars span:nth-child(7) { left: 72%; top: 38%; --star-size: 2px; --star-duration: 4.9s; --star-delay: -2.9s; }
+.ev-stars span:nth-child(8) { left: 29%; top: 34%; --star-size: 3px; --star-duration: 5.4s; --star-delay: -1.8s; }
+@keyframes evStarTwinkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.7); }
+  50%      { opacity: 1;    transform: scale(1.25); }
+}
+
+/* ── shooting stars (Sangeet) ──
+   Three streaks across the night sky above the arches. Each is a thin
+   line whose bright end is its head; the line is rotated to its own
+   heading and then slid along it, so the tail always trails the head.
+   Almost all of every cycle is waiting — a streak crosses in under a
+   second and the sky is then left alone, the three on unrelated periods
+   so they never fall into a rhythm. */
+.ev-shooting {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ev-shooting span {
+  position: absolute;
+  left: var(--sh-x);
+  top: var(--sh-y);
+  width: var(--sh-len, 110px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    rgba(255, 244, 214, 0) 0%, rgba(255, 244, 214, 0.55) 62%, #fffdf4 100%);
+  box-shadow: 0 0 6px rgba(255, 240, 200, 0.45);
+  transform-origin: 100% 50%;
+  transform: rotate(var(--sh-rot, 152deg)) translateX(0);
+  opacity: 0;
+}
+/* the head: a small hot point at the leading end */
+.ev-shooting span::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: #fffef8;
+  box-shadow: 0 0 8px 2px rgba(255, 246, 220, 0.9);
+}
+.ev-card.is-visible .ev-shooting span {
+  animation: evShoot var(--sh-dur, 7s) linear var(--sh-delay, 0s) infinite;
+}
+.ev-shooting span:nth-child(1) { --sh-x: 58%; --sh-y:  5%; --sh-rot: 152deg; --sh-len: 120px; --sh-dur: 7.5s;  --sh-delay: 1.2s; }
+.ev-shooting span:nth-child(2) { --sh-x: 92%; --sh-y: 13%; --sh-rot: 158deg; --sh-len: 90px;  --sh-dur: 11s;   --sh-delay: 4.6s; }
+.ev-shooting span:nth-child(3) { --sh-x: 30%; --sh-y:  3%; --sh-rot: 146deg; --sh-len: 100px; --sh-dur: 13.5s; --sh-delay: 8.3s; }
+@keyframes evShoot {
+  0%   { opacity: 0; transform: rotate(var(--sh-rot, 152deg)) translateX(0); }
+  1.5% { opacity: 1; }
+  9%   { opacity: 1; }
+  12%  { opacity: 0; transform: rotate(var(--sh-rot, 152deg)) translateX(46svh); }
+  100% { opacity: 0; transform: rotate(var(--sh-rot, 152deg)) translateX(46svh); }
+}
+
+/* The Pheras sky carries the same streaks, placed for ITS painting: the
+   type holds the top of the card and the mandap's dome fills the right
+   from 33% down, so the three cross the open navy BELOW the type and to
+   the left of the dome, and never run through the words or the moon. */
+.ev-shooting--pheras span:nth-child(1) { --sh-x: 64%; --sh-y: 30%; --sh-rot: 152deg; --sh-len: 115px; --sh-dur: 8.5s;  --sh-delay: 0.8s; }
+.ev-shooting--pheras span:nth-child(2) { --sh-x: 46%; --sh-y: 40%; --sh-rot: 156deg; --sh-len: 95px;  --sh-dur: 12s;   --sh-delay: 4.2s; }
+.ev-shooting--pheras span:nth-child(3) { --sh-x: 34%; --sh-y: 28%; --sh-rot: 148deg; --sh-len: 85px;  --sh-dur: 15s;   --sh-delay: 9.1s; }
+
+/* ── the petal shower (Pheras) ──
+   Blush and cream petals let fall over the couple, the way a family
+   showers the pheras. Each is one small painted petal on its own period,
+   drift and turn, started part-way through its fall (negative delays) so
+   the sky is never empty and never in step. Behind the type, in front of
+   the film. */
+.ev-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ev-petals span {
+  position: absolute;
+  top: -9%;
+  left: var(--px, 50%);
+  width: var(--ps, 18px);
+  height: var(--ps, 18px);
+  background: url("assets/event/petal_1.webp") center / contain no-repeat;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.ev-petals span:nth-child(even) { background-image: url("assets/event/petal_2.webp"); }
+.ev-card.is-visible .ev-petals span {
+  animation: evPetalFall var(--pd, 12s) linear var(--pdl, 0s) infinite;
+}
+.ev-petals span:nth-child(1)  { --px:  6%; --ps: 17px; --pd: 12s;   --pdl: -1s;   --pdx:  46px; --pr:  260deg; }
+.ev-petals span:nth-child(2)  { --px: 18%; --ps: 12px; --pd: 15s;   --pdl: -8s;   --pdx: -28px; --pr: -310deg; }
+.ev-petals span:nth-child(3)  { --px: 29%; --ps: 20px; --pd: 11s;   --pdl: -5s;   --pdx:  60px; --pr:  200deg; }
+.ev-petals span:nth-child(4)  { --px: 41%; --ps: 13px; --pd: 16.5s; --pdl: -12s;  --pdx:  22px; --pr: -240deg; }
+.ev-petals span:nth-child(5)  { --px: 52%; --ps: 16px; --pd: 13s;   --pdl: -3s;   --pdx: -44px; --pr:  330deg; }
+.ev-petals span:nth-child(6)  { --px: 63%; --ps: 11px; --pd: 17s;   --pdl: -10s;  --pdx:  34px; --pr: -180deg; }
+.ev-petals span:nth-child(7)  { --px: 74%; --ps: 19px; --pd: 12.5s; --pdl: -7s;   --pdx: -52px; --pr:  280deg; }
+.ev-petals span:nth-child(8)  { --px: 86%; --ps: 14px; --pd: 14.5s; --pdl: -2s;   --pdx: -30px; --pr: -300deg; }
+.ev-petals span:nth-child(9)  { --px: 94%; --ps: 16px; --pd: 13.5s; --pdl: -11s;  --pdx: -64px; --pr:  220deg; }
+.ev-petals span:nth-child(10) { --px: 12%; --ps: 13px; --pd: 18s;   --pdl: -14s;  --pdx:  38px; --pr: -260deg; }
+.ev-petals span:nth-child(11) { --px: 47%; --ps: 12px; --pd: 15.5s; --pdl: -6.5s; --pdx:  50px; --pr:  340deg; }
+.ev-petals span:nth-child(12) { --px: 80%; --ps: 18px; --pd: 11.5s; --pdl: -9.5s; --pdx: -20px; --pr: -210deg; }
+.ev-petals span:nth-child(13) { --px: 23%; --ps: 15px; --pd: 13.2s; --pdl: -10.5s; --pdx:  30px; --pr:  300deg; }
+.ev-petals span:nth-child(14) { --px: 35%; --ps: 11px; --pd: 16s;   --pdl: -4s;   --pdx: -36px; --pr: -270deg; }
+.ev-petals span:nth-child(15) { --px: 58%; --ps: 19px; --pd: 12.2s; --pdl: -8.5s; --pdx:  26px; --pr:  230deg; }
+.ev-petals span:nth-child(16) { --px: 68%; --ps: 13px; --pd: 14.8s; --pdl: -13s;  --pdx: -48px; --pr: -330deg; }
+.ev-petals span:nth-child(17) { --px: 90%; --ps: 12px; --pd: 17.5s; --pdl: -5.5s; --pdx: -40px; --pr:  190deg; }
+.ev-petals span:nth-child(18) { --px:  2%; --ps: 16px; --pd: 14s;   --pdl: -6s;   --pdx:  58px; --pr: -220deg; }
+@keyframes evPetalFall {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
+  7%   { opacity: 0.95; }
+  35%  { transform: translate3d(calc(var(--pdx) * 0.55), 40svh, 0) rotate(calc(var(--pr) * 0.36)); }
+  70%  { transform: translate3d(calc(var(--pdx) * 0.6),  80svh, 0) rotate(calc(var(--pr) * 0.72)); }
+  88%  { opacity: 0.9; }
+  100% { opacity: 0;    transform: translate3d(var(--pdx), 116svh, 0) rotate(var(--pr)); }
+}
+
+/* ── fireworks (Baraat) ──
+   The baraat comes with its own sky. Each burst is ONE element: a point
+   that carries three rings of sparks as box-shadows, thrown open from
+   nothing, held for a breath, then let sag and go out. Five of them on
+   unrelated periods across the dusk above the procession — gold, rose and
+   white, the colours already in the painting. Most of every cycle is
+   empty sky, so the card is lit now and then rather than flashing. */
+.ev-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ev-fireworks span {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  box-shadow: 56px 0px 0 1px #ffd36a, 53px 17px 0 1px #f09a1c, 45px 33px 0 1px #fff4cf, 33px 45px 0 1px #ffd36a, 17px 53px 0 1px #f09a1c, 0px 56px 0 1px #fff4cf, -17px 53px 0 1px #ffd36a, -33px 45px 0 1px #f09a1c, -45px 33px 0 1px #fff4cf, -53px 17px 0 1px #ffd36a, -56px 0px 0 1px #f09a1c, -53px -17px 0 1px #fff4cf, -45px -33px 0 1px #ffd36a, -33px -45px 0 1px #f09a1c, -17px -53px 0 1px #fff4cf, 0px -56px 0 1px #ffd36a, 17px -53px 0 1px #f09a1c, 33px -45px 0 1px #fff4cf, 45px -33px 0 1px #ffd36a, 53px -17px 0 1px #f09a1c, 37px 8px 0 1px #fff4cf, 30px 24px 0 1px #f09a1c, 17px 34px 0 1px #ffd36a, 0px 38px 0 1px #fff4cf, -16px 34px 0 1px #f09a1c, -30px 24px 0 1px #ffd36a, -37px 9px 0 1px #fff4cf, -37px -8px 0 1px #f09a1c, -30px -24px 0 1px #ffd36a, -17px -34px 0 1px #fff4cf, 0px -38px 0 1px #f09a1c, 16px -34px 0 1px #ffd36a, 30px -24px 0 1px #fff4cf, 37px -9px 0 1px #f09a1c, 20px 2px 0 0px #ffd36a, 13px 15px 0 0px #f09a1c, -2px 20px 0 0px #fff4cf, -15px 13px 0 0px #ffd36a, -20px -2px 0 0px #f09a1c, -13px -15px 0 0px #fff4cf, 2px -20px 0 0px #ffd36a, 15px -13px 0 0px #f09a1c;
+  filter: drop-shadow(0 0 3px rgba(255, 214, 140, 0.85));
+  opacity: 0;
+  transform: scale(0.04);
+  will-change: transform, opacity;
+}
+.ev-fireworks span:nth-child(3n + 2) {
+  box-shadow: 56px 0px 0 1px #ff9dbb, 53px 17px 0 1px #d92f6c, 45px 33px 0 1px #ffe3ea, 33px 45px 0 1px #ff9dbb, 17px 53px 0 1px #d92f6c, 0px 56px 0 1px #ffe3ea, -17px 53px 0 1px #ff9dbb, -33px 45px 0 1px #d92f6c, -45px 33px 0 1px #ffe3ea, -53px 17px 0 1px #ff9dbb, -56px 0px 0 1px #d92f6c, -53px -17px 0 1px #ffe3ea, -45px -33px 0 1px #ff9dbb, -33px -45px 0 1px #d92f6c, -17px -53px 0 1px #ffe3ea, 0px -56px 0 1px #ff9dbb, 17px -53px 0 1px #d92f6c, 33px -45px 0 1px #ffe3ea, 45px -33px 0 1px #ff9dbb, 53px -17px 0 1px #d92f6c, 37px 8px 0 1px #ffe3ea, 30px 24px 0 1px #d92f6c, 17px 34px 0 1px #ff9dbb, 0px 38px 0 1px #ffe3ea, -16px 34px 0 1px #d92f6c, -30px 24px 0 1px #ff9dbb, -37px 9px 0 1px #ffe3ea, -37px -8px 0 1px #d92f6c, -30px -24px 0 1px #ff9dbb, -17px -34px 0 1px #ffe3ea, 0px -38px 0 1px #d92f6c, 16px -34px 0 1px #ff9dbb, 30px -24px 0 1px #ffe3ea, 37px -9px 0 1px #d92f6c, 20px 2px 0 0px #ff9dbb, 13px 15px 0 0px #d92f6c, -2px 20px 0 0px #ffe3ea, -15px 13px 0 0px #ff9dbb, -20px -2px 0 0px #d92f6c, -13px -15px 0 0px #ffe3ea, 2px -20px 0 0px #ff9dbb, 15px -13px 0 0px #d92f6c;
+  filter: drop-shadow(0 0 3px rgba(240, 120, 160, 0.8));
+}
+.ev-fireworks span:nth-child(3n) {
+  box-shadow: 56px 0px 0 1px #fff1b8, 53px 17px 0 1px #ffffff, 45px 33px 0 1px #f5b33a, 33px 45px 0 1px #fff1b8, 17px 53px 0 1px #ffffff, 0px 56px 0 1px #f5b33a, -17px 53px 0 1px #fff1b8, -33px 45px 0 1px #ffffff, -45px 33px 0 1px #f5b33a, -53px 17px 0 1px #fff1b8, -56px 0px 0 1px #ffffff, -53px -17px 0 1px #f5b33a, -45px -33px 0 1px #fff1b8, -33px -45px 0 1px #ffffff, -17px -53px 0 1px #f5b33a, 0px -56px 0 1px #fff1b8, 17px -53px 0 1px #ffffff, 33px -45px 0 1px #f5b33a, 45px -33px 0 1px #fff1b8, 53px -17px 0 1px #ffffff, 37px 8px 0 1px #f5b33a, 30px 24px 0 1px #ffffff, 17px 34px 0 1px #fff1b8, 0px 38px 0 1px #f5b33a, -16px 34px 0 1px #ffffff, -30px 24px 0 1px #fff1b8, -37px 9px 0 1px #f5b33a, -37px -8px 0 1px #ffffff, -30px -24px 0 1px #fff1b8, -17px -34px 0 1px #f5b33a, 0px -38px 0 1px #ffffff, 16px -34px 0 1px #fff1b8, 30px -24px 0 1px #f5b33a, 37px -9px 0 1px #ffffff, 20px 2px 0 0px #fff1b8, 13px 15px 0 0px #ffffff, -2px 20px 0 0px #f5b33a, -15px 13px 0 0px #fff1b8, -20px -2px 0 0px #ffffff, -13px -15px 0 0px #f5b33a, 2px -20px 0 0px #fff1b8, 15px -13px 0 0px #ffffff;
+  filter: drop-shadow(0 0 3px rgba(255, 244, 214, 0.9));
+}
+.ev-card.is-visible .ev-fireworks span {
+  animation: evBurst var(--fd, 6s) cubic-bezier(0.16, 0.84, 0.3, 1) var(--fdl, 0s) infinite;
+}
+/* all five keep to the two flanks of the sky: the date and the title own
+   the middle of it */
+.ev-fireworks span:nth-child(1) { --fx: 17%; --fy: 13%; --fs: 1.1;  --fd: 6.4s; --fdl: 0.6s; }
+.ev-fireworks span:nth-child(2) { --fx: 84%; --fy: 10%; --fs: 1;    --fd: 7.8s; --fdl: 2.1s; }
+.ev-fireworks span:nth-child(3) { --fx: 88%; --fy: 38%; --fs: 0.8;  --fd: 9.2s; --fdl: 3.9s; }
+.ev-fireworks span:nth-child(4) { --fx: 11%; --fy: 37%; --fs: 0.9;  --fd: 8.6s; --fdl: 5.3s; }
+.ev-fireworks span:nth-child(5) { --fx: 70%; --fy: 47%; --fs: 0.7;  --fd: 7.1s; --fdl: 4.4s; }
+@keyframes evBurst {
+  0%   { opacity: 0; transform: scale(0.04); }
+  2%   { opacity: 1; }
+  16%  { opacity: 1; transform: scale(var(--fs, 1)); }
+  24%  { opacity: 0.75; transform: translateY(5px) scale(calc(var(--fs, 1) * 1.05)); }
+  34%  { opacity: 0; transform: translateY(16px) scale(calc(var(--fs, 1) * 1.1)); }
+  100% { opacity: 0; transform: translateY(16px) scale(calc(var(--fs, 1) * 1.1)); }
+}
+
+/* ── card type ── */
+.ev-content {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: min(93vw, 430px);
+  min-height: 100svh;
+  margin: 0 auto;
+  /* svh, NOT dvh. dvh tracks the browser chrome and would walk the type
+     down onto the painting as the URL bar hides. */
+  padding: clamp(34px, 8svh, 78px) 14px clamp(28px, 6svh, 60px);
+  text-align: center;
+}
+
+/* The day numeral is Cinzel, not Cormorant. Cormorant's figures are
+   old-style and its "1" is a bare serifed stem with no flag — at this
+   size "21st" read as "2Ist". Cinzel's lining figures give the 1 a
+   flag and a full foot, so it cannot be mistaken for a letter, and its
+   caps are already the site's dressed voice (--font-caps).
+   Cinzel's lining digits stand taller than Cormorant's at the same
+   font-size, so the sizes below are stepped down ~0.87x to keep the
+   date reading at the weight it did before. */
+.ev-day {
+  margin: 0;
+  color: var(--ev-day);
+  font-family: var(--font-caps);
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  font-size: min(clamp(2.18rem, 9.6vw, 2.96rem), 4.6svh);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 16px var(--ev-halo);
+}
+/* th / st / nd / rd ride high, as an ordinal should. Set with
+   position:relative + top rather than vertical-align:super, which would
+   grow the line box and push the month line down.
+
+   The raise is measured, not eyeballed, and `top` resolves against the
+   SUP's own font-size — not the numeral's. Cinzel's cap is 0.725 of the
+   day's em; the ordinal's ascent at 0.46em is 0.225 of it. So a
+   flush-top ordinal needs (0.725 - 0.225) / 0.46 = 1.09 of its own em.
+   -1.05em lands the "t" a hair under the cap line, which is where an
+   ordinal wants to sit. Anything near -0.66em puts it at ~73% of cap
+   height, and it reads as floating mid-numeral rather than raised. */
+.ev-day sup {
+  position: relative;
+  top: -1.05em;
+  font-family: var(--font-display);
+  font-size: 0.46em;
+  font-style: italic;
+  font-weight: 600;
+  vertical-align: baseline;
+  letter-spacing: 0.01em;
+  margin-left: 0.05em;
+}
+
+.ev-month {
+  margin: clamp(1px, 0.35vh, 5px) 0 0;
+  color: var(--ev-day);
+  font-family: var(--font-display);
+  font-size: min(clamp(1.02rem, 4.4vw, 1.28rem), 2.35svh);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 12px var(--ev-halo);
+}
+
+.ev-title {
+  margin: clamp(1px, 0.5vh, 7px) 0 0;
+  padding: 0 0.1em;
+  color: var(--ev-title);
+  font-family: var(--font-script);
+  font-size: min(clamp(2.8rem, 13vw, 4.2rem), 6.2svh);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 18px var(--ev-halo);
+  opacity: 0;
+  transform: translateY(16px);
+}
+/* the joining mark in a script title — Cormorant's italic, not Tangerine's
+   calligraphic &, which at this size stops reading as "and" */
+.ev-title .amp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.48em;
+  letter-spacing: 0;
+  margin: 0 -0.04em;
+  vertical-align: 0.08em;
+}
+
+.ev-card.is-visible .ev-title {
+  animation:
+    evTitleLand 1750ms cubic-bezier(0.16, 1, 0.3, 1) forwards 420ms,
+    evTitleGlow 2600ms ease-out 1900ms;
+}
+@keyframes evTitleLand {
+  0%   { opacity: 0; filter: blur(9px); transform: translateY(16px); letter-spacing: 0.22em; }
+  62%  { opacity: 1; }
+  100% { opacity: 1; filter: none;      transform: translateY(0);    letter-spacing: 0.01em; }
+}
+@keyframes evTitleGlow {
+  0%, 100% { text-shadow: 0 2px 18px var(--ev-halo); }
+  45%      { text-shadow: 0 2px 18px var(--ev-halo), 0 0 26px rgba(226, 175, 100, 0.72); }
+}
+
+.ev-sub {
+  margin: clamp(8px, 1.4vh, 16px) 0 0;
+  color: var(--ev-sub);
+  font-family: var(--font-script);
+  font-size: min(clamp(2.2rem, 10vw, 3.2rem), 4.8svh);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-shadow: 0 1px 12px var(--ev-halo);
+}
+
+.ev-time, .ev-at, .ev-venue {
+  margin: 0;
+  color: var(--ev-body);
+  font-family: var(--font-display);
+  font-size: min(clamp(1.02rem, 4.4vw, 1.24rem), 2.35svh);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+}
+.ev-time { margin-top: clamp(4px, 0.9vh, 10px); font-weight: 700; font-size: min(clamp(1.14rem, 4.9vw, 1.4rem), 2.53svh); }
+.ev-venue[hidden], .ev-at[hidden] { display: none; }
+
+/* ── verse — a couplet set below the time, the same italic display face
+   the schedule rows use rather than the note's tracked caps, so it reads
+   as a line of feeling and not another label. Kept to two short rows by
+   the copy itself; a forced <br> holds the break where it was written,
+   since text-wrap:balance would rebalance it differently at every width. */
+.ev-verse {
+  margin: clamp(6px, 1.1vh, 13px) 0 0;
+  color: var(--ev-body);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: min(clamp(0.92rem, 4vw, 1.08rem), 2.05svh);
+  letter-spacing: 0.02em;
+  line-height: 1.42;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+}
+
+.ev-note {
+  position: relative;
+  margin: clamp(3px, 0.6vh, 7px) 0 0;
+  color: var(--ev-body);
+  font-family: var(--font-caps);
+  font-size: min(clamp(0.68rem, 2.9vw, 0.78rem), 1.6svh);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+}
+.ev-note::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.55em -1.5em;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    var(--ev-halo) 0%, var(--ev-halo) 42%, transparent 76%);
+  filter: blur(5px);
+}
+
+/* ── Wardrobe — pinned to the FOOT of the card, not the flow.
+   Now a direct child of .ev-card (moved out of .ev-content in the markup),
+   so it always sits low against the painting instead of stacking under the
+   note. It carries its own floor to stand on: the same two-ramp
+   seam-dissolve formula the card's own top/bottom joins use (see THE SEAM
+   DISSOLVE above), just run in --sky so the wash matches THIS card's own
+   paper tone rather than a generic dark scrim — the existing bronze/gold
+   ink stays exactly as legible as it was sitting on the note above it.
+
+   This USED to live inside .ev-content and break out with width:100vw +
+   left:50% + translateX(-50%) — full bleed from inside .ev-content's
+   narrower centred column. That depended on 100vw matching .ev-card's own
+   width exactly, which broke the moment html's scrollbar-gutter reservation
+   (see the html/body split at the top of this file) made them disagree:
+   the wardrobe row sat off-centre by however wide the gutter was, clipped
+   flush on one side by the card's overflow:hidden and gapped open on the
+   other, showing the seam colour underneath. Being a direct child of
+   .ev-card sidesteps vw entirely — left:0;right:0 is exactly .ev-card's
+   own box, always, on every browser's gutter arithmetic. */
+.ev-dress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, 0.9vh, 9px);
+  padding: clamp(64px, 14svh, 120px) 20px clamp(24px, 5svh, 44px);
+}
+.ev-dress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--sky) 0%, transparent 44%),
+    linear-gradient(0deg, var(--sky) 0%, transparent 100%);
+}
+.ev-dress-label {
+  margin: 0;
+  color: var(--ev-body);
+  font-family: var(--font-caps);
+  font-size: min(clamp(0.6rem, 2.5vw, 0.68rem), 1.35svh);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+}
+.ev-dress-value {
+  margin: 0;
+  color: var(--ev-title);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: min(clamp(0.94rem, 4vw, 1.1rem), 2.02svh);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+}
+.ev-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-sw {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--sw, #ccc);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+/* Sangeet has no single named colour — "shimmery" is the colour, so
+   the disk carries an animated diagonal sheen instead of a flat fill. */
+.ev-sw--shimmer {
+  background: linear-gradient(115deg,
+    #cfa956 0%, #f6ecc8 22%, #cfa956 44%, #b9c3c8 58%, #f2f5f6 72%, #b9c3c8 86%, #cfa956 100%);
+  background-size: 260% 100%;
+  animation: evShimmer 3.4s linear infinite;
+}
+@keyframes evShimmer {
+  to { background-position: -260% 0; }
+}
+
+.ev-sub, .ev-time, .ev-at, .ev-venue, .ev-note, .ev-verse, .ev-dress {
+  opacity: 0;
+  transition:
+    opacity 900ms ease var(--ev-delay, 0ms),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) var(--ev-delay, 0ms);
+}
+.ev-sub, .ev-time, .ev-at, .ev-venue, .ev-note, .ev-verse, .ev-dress { transform: translateY(12px); }
+.ev-card.is-visible .ev-sub,
+.ev-card.is-visible .ev-time,
+.ev-card.is-visible .ev-at,
+.ev-card.is-visible .ev-venue,
+.ev-card.is-visible .ev-note,
+.ev-card.is-visible .ev-verse,
+.ev-card.is-visible .ev-dress { opacity: 1; transform: translateY(0); }
+
+.ev-day, .ev-month {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 900ms ease var(--ev-delay, 0ms),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) var(--ev-delay, 0ms);
+}
+.ev-card.is-visible .ev-day,
+.ev-card.is-visible .ev-month { opacity: 1; transform: translateY(0); }
+
+.ev-schedule {
+  margin: clamp(6px, 1.1vh, 12px) 0 0;
+  padding: 0;
+  list-style: none;
+  width: auto;
+}
+.ev-sch-row {
+  margin: 0 0 clamp(3px, 0.55vh, 7px);
+  color: var(--ev-body);
+  font-family: var(--font-display);
+  font-size: min(clamp(1.02rem, 4.4vw, 1.24rem), 2.3svh);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.42;
+  text-shadow: 0 1px 3px var(--ev-halo), 0 1px 14px var(--ev-halo);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 900ms ease var(--ev-delay, 0ms),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) var(--ev-delay, 0ms);
+}
+.ev-sch-row:last-child { margin-bottom: 0; }
+.ev-card.is-visible .ev-sch-row { opacity: 1; transform: translateY(0); }
+
+/* ── per-card palettes ──
+   Inks sampled off each painting. Light cards: bronze body, a title
+   taken from the scene (sage / marigold / plum). The night card inverts:
+   ivory and gold on navy, with a dark halo. */
+.ev-card--mehendi {
+  --sky:      #f4e8da;
+  --seam-top: #efe3d2;
+  --seam-bot: #cbb39a;
+  --ev-day:   #8a6238;
+  --ev-title: #4a6354;
+  --ev-sub:   #8a6238;
+  --ev-body:  #8a6238;
+  --ev-halo:  rgba(255, 248, 238, 0.92);
+}
+/* Bride's Mehendi carries a "Bhaat & Gaur" sub-event the groom's copy of
+   this card doesn't (see index-groom.html) — one more line + its own
+   time than the shared .ev-verse/.ev-sub/.ev-time rhythm was tuned for,
+   which pushed "Bhaat & Gaur" and its timing down into the pergola beam
+   in mehendi_bg. Tightened here, scoped to this card only, so the block
+   sits higher and reads clear of the art instead of on top of it. */
+.ev-card--mehendi .ev-content { padding-top: clamp(18px, 4svh, 46px); }
+.ev-card--mehendi .ev-time { margin-top: clamp(2px, 0.5vh, 6px); }
+.ev-card--mehendi .ev-verse { margin-top: clamp(2px, 0.4vh, 6px); }
+.ev-card--mehendi .ev-sub   { margin-top: clamp(0px, 0.1vh, 2px); }
+.ev-card--mehendi .ev-sub + .ev-time { margin-top: clamp(0px, 0.2vh, 3px); }
+/* ── Bhaat / Mayra — Navya & Karan ──
+   mayra_bg is a palace-courtyard film borrowed from another house design (this set has
+   no Mayra painting): pale blue sky over a marigold-strung haveli, the
+   fountain and brass at the foot. Type sits on the open sky; inks are the
+   same maroon/marigold pair that film was first set in. mayra_fg is the
+   blossom bough over the top corners, co-registered with the film. */
+.ev-card--mayra {
+  --sky:      #dfe2e8;
+  --seam-top: #e2dbd4;
+  /* mayra -> sangeet, day into night. The join colour leans to the night
+     side (30% mayra floor #f2d6ba / 70% sangeet sky #0c0a0c, oklab) so the
+     sangeet date keeps its dark ground; the long ramp is on THIS side,
+     where dusk falls over the courtyard floor. */
+  --seam-bot: #473e39;
+  --seam-bot-h: clamp(110px, 17vh, 180px);
+  /* deepened a full step from the first pass (#a4213c / #b06a25 /
+     #a83a4e): on the pale sky the lighter maroon and marigold read thin */
+  --ev-day:   #7a0f27;
+  --ev-title: #8a4710;
+  --ev-sub:   #7f1a33;
+  --ev-body:  #7a1830;
+  --ev-halo:  rgba(255, 250, 242, 0.94);
+}
+.ev-card--mayra .ev-content { padding-top: clamp(26px, 6svh, 64px); }
+/* a size step up across the block — it has the whole sky to itself.
+   "Bhaat / Mayra" is the long title, so it stays under the one-word size */
+.ev-card--mayra .ev-day   { font-size: min(clamp(2.5rem, 11vw, 3.4rem), 5.3svh); }
+.ev-card--mayra .ev-month { font-size: min(clamp(1.2rem, 5.2vw, 1.5rem), 2.8svh); }
+.ev-card--mayra .ev-title {
+  font-size: min(clamp(2.5rem, 12.6vw, 3.9rem), 6.1svh);
+}
+.ev-card--mayra .ev-time  { font-size: min(clamp(1.34rem, 5.8vw, 1.66rem), 3svh); }
+.ev-card--mayra .ev-verse { font-size: min(clamp(1.08rem, 4.7vw, 1.28rem), 2.4svh); }
+.ev-card--sangeet {
+  --sky:      #050811;
+  --seam-top: #473e39;
+  --seam-top-h: clamp(56px, 8vh, 90px);
+  /* sangeet -> haldi, night into morning. Leans to the haldi side (65%
+     haldi sky #e9d09e) so the haldi date stays on cream; the stage floor
+     takes the long ramp up to it. */
+  --seam-bot: #a5916e;
+  --seam-bot-h: clamp(110px, 17vh, 180px);
+  --ev-day:   #f0e2c4;
+  --ev-title: #e8c98a;
+  --ev-sub:   #ecd9b0;
+  --ev-body:  #ecd9b0;
+  --ev-halo:  rgba(6, 10, 20, 0.55);
+}
+.ev-card--sangeet .ev-bg { object-position: center center; }
+/* "Tilak & Sangeet" is the one title long enough to wrap. Sized to
+   prefer a single line on a 390px phone, but allowed to break rather
+   than clip on a 320. */
+.ev-card--sangeet .ev-title {
+  font-size: min(clamp(3.1rem, 14.3vw, 4.6rem), 6.8svh);
+}
+/* The block is brought down out of the top edge toward the middle of the
+   sky, level with the chandeliers, and set a step larger — ivory on navy
+   reads smaller than the same size on paper. */
+.ev-card--sangeet .ev-content { padding-top: clamp(64px, 13.5svh, 132px); }
+.ev-card--sangeet .ev-day   { font-size: min(clamp(2.5rem, 11vw, 3.4rem), 5.3svh); }
+.ev-card--sangeet .ev-month { font-size: min(clamp(1.2rem, 5.2vw, 1.5rem), 2.8svh); }
+.ev-card--sangeet .ev-time  { font-size: min(clamp(1.34rem, 5.8vw, 1.66rem), 3svh); }
+.ev-card--sangeet .ev-verse { font-size: min(clamp(1.08rem, 4.7vw, 1.28rem), 2.4svh); }
+/* Tilak and Sangeet share the evening, so the card carries both side by
+   side: each its own script title over its own time, a gold hairline
+   between. The titles come down a size from the single-title card so two
+   fit across a 320px phone without wrapping. */
+.ev-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: clamp(10px, 3.4vw, 20px);
+  width: min(100%, 360px);
+  margin: clamp(1px, 0.5vh, 7px) auto 0;
+}
+.ev-pair-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.ev-card--sangeet .ev-pair .ev-title {
+  margin: 0;
+  font-size: min(clamp(2.5rem, 11.6vw, 3.7rem), 5.6svh);
+  white-space: nowrap;
+}
+.ev-card--sangeet .ev-pair .ev-time {
+  margin-top: clamp(0px, 0.3vh, 4px);
+  font-size: min(clamp(1.02rem, 4.4vw, 1.3rem), 2.4svh);
+  white-space: nowrap;
+}
+.ev-pair-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 14% 0;
+  background: linear-gradient(180deg, transparent, rgba(232, 201, 138, 0.8), transparent);
+}
+.ev-card--sangeet .ev-note::before {
+  background: radial-gradient(ellipse at center,
+    rgba(8, 12, 22, 0.55) 0%, rgba(8, 12, 22, 0.28) 42%, transparent 76%);
+}
+.ev-card--haldi {
+  --sky:      #f6e2ce;
+  --seam-top: #a5916e;
+  --seam-top-h: clamp(56px, 8vh, 90px);
+  --seam-bot: #c0a8b6;
+  --ev-day:   #8f6224;
+  --ev-title: #b06a1f;
+  --ev-sub:   #b06a1f;
+  --ev-body:  #8f6224;
+  --ev-halo:  rgba(255, 248, 236, 0.92);
+}
+/* haldi's courtyard leaves the bride seated bottom-centre and the groom
+   on the balcony left of centre, with open cream sky top-right — the
+   text read better moved into that clear ground than dead-centred over
+   the painting, and a size step up holds its own against the open sky. */
+.ev-card--haldi .ev-content {
+  width: min(78vw, 400px);
+  transform: translateX(clamp(12px, 7vw, 30px));
+}
+.ev-card--haldi .ev-day   { font-size: min(clamp(2.39rem, 10.4vw, 3.26rem), 5.05svh); }
+.ev-card--haldi .ev-month { font-size: min(clamp(1.12rem, 4.8vw, 1.4rem), 2.58svh); }
+.ev-card--haldi .ev-title { font-size: min(clamp(3.1rem, 14.3vw, 4.6rem), 6.8svh); }
+.ev-card--haldi .ev-time  { font-size: min(clamp(1.25rem, 5.4vw, 1.54rem), 2.78svh); }
+.ev-card--haldi .ev-verse { font-size: min(clamp(1.01rem, 4.4vw, 1.19rem), 2.26svh); }
+/* "Haldi Carnival" is nearly three times the word "Haldi" — at the size
+   above it ran across the groom on the balcony (top-left of the film).
+   The block is narrowed and pushed further into the open sky top-right,
+   and the title is allowed to break onto two lines there. */
+.ev-card--haldi .ev-content {
+  width: min(64vw, 330px);
+  transform: translateX(clamp(30px, 16vw, 80px));
+  padding-top: clamp(96px, 19svh, 172px);
+}
+.ev-card--haldi .ev-title { font-size: min(clamp(2.7rem, 12.4vw, 3.9rem), 6svh); line-height: 0.95; }
+.ev-card--baraat {
+  --sky:      #c9adc4;
+  --seam-top: #c0a8b6;
+  --seam-bot: #8a5849;
+  /* Deep wine and aubergine, not bronze: the dusk behind this card runs
+     lilac into peach, and bronze sat at almost the sky's own value. The
+     title takes the bougainvillea's magenta a few stops down; the date and
+     the lines under it take the plum of the sky's shadow. */
+  --ev-day:   #5a2348;
+  --ev-title: #7a1846;
+  --ev-sub:   #5a2348;
+  --ev-body:  #5f2a44;
+  --ev-halo:  rgba(255, 246, 240, 0.94);
+}
+.ev-card--varmala {
+  --sky:      #8f4a3a;
+  --seam-top: #8a5849;
+  /* varmala -> pheras, evening into the night film. Leans to the night
+     side (30% varmala floor #eedac3 / 70% navy #0b182b) so "Pheras" keeps
+     its dark sky; the long ramp is on this side. */
+  --seam-bot: #464c56;
+  --seam-bot-h: clamp(110px, 17vh, 180px);
+  --ev-day:   #8a6238;
+  --ev-title: #8a3a3a;
+  --ev-sub:   #8a6238;
+  --ev-body:  #8a6238;
+  --ev-halo:  rgba(255, 248, 240, 0.92);
+}
+/* The type sits INSIDE the upper arch, so it is placed by the painting:
+   - down, off the scalloped crown and into the open paper of the arch;
+   - right, because the arch is not on the film's centre line. Its opening
+     is centred at 53.2% of the film's width (measured off varmala_bg), and
+     the film is height-fitted (cover) at 1.04 scale, so the offset is a
+     share of the card's HEIGHT: (0.532 - 0.5) x 0.57 x 1.04 = 1.9svh. */
+.ev-card--varmala .ev-content {
+  padding-top: clamp(60px, 13svh, 126px);
+  transform: translateX(1.9svh);
+}
+/* The wedding film is a NIGHT painting — navy sky, a lit mandap. It kept
+   the daylight palette it was given when the art was a pale dome, and a
+   near-white halo (0.92) blown 16px wide behind bronze type on navy is
+   what read as "the date is blurred": the glow is brighter than the ink
+   it is meant to lift, so every letter sits in its own smudge. Night
+   cards carry ivory-gold ink over a DARK halo instead — same inversion
+   Tilak & Sangeet already uses. */
+.ev-card--wedding {
+  --sky:      #131b31;
+  --seam-top: #464c56;
+  --seam-top-h: clamp(56px, 8vh, 90px);
+  /* pheras -> blessings: SHORT on this side, because the sacred fire sits
+     right on the film's floor and a long band would put it out. The long
+     ramp is on the blessings side. 40% floor #6a4e3b / 60% blessings sky
+     #f8e5d0. */
+  --seam-bot: #bda591;
+  --seam-bot-h: clamp(52px, 7vh, 80px);
+  --ev-day:   #f2dfae;
+  --ev-title: #e9c88a;
+  --ev-sub:   #edd9ad;
+  --ev-body:  #edd9ad;
+  --ev-halo:  rgba(7, 11, 24, 0.55);
+}
+
+/* ── the wedding card, where the type met the mandap ──
+   The schedule here is down to Phera alone now (Sehrabandi moved to
+   Baraat, Dinner is a note under Varmala), but the fix below is about
+   the painting, not the line count — this is the only card whose
+   subject climbs into the top third: the finial sits at
+   31% of wedding_bg and the dome's crown at 40%. Everywhere the card
+   came out WIDER in ratio than the 720x1280 film — a short viewport, a
+   phone once its URL bar goes, the 480px desktop column — cover took
+   the crop off the SIDES, held the bottom, and walked the dome straight
+   up under "Phera".
+
+   Fixed from both ends, so neither has to do the whole job:
+
+     1. the film is pushed DOWN inside the card. scale(1.08) overflows 4%
+        top and bottom; translateY carries it down by exactly that 4%, so
+        the top edge still lands flush on the card (nothing to show
+        --sky through) and the 4% given up at the bottom is bare ground,
+        under the seam gradient, that was never read anyway. Crown 40%
+        -> 43%, finial 31% -> 33.5%. The shift is a transform on the
+        element, so it is the same 43% at EVERY viewport ratio — which is
+        the part `object-position` alone could never promise. It is kept
+        this shallow on purpose: one more step of it and the sacred fire
+        at the foot of the mandap goes over the bottom edge.
+
+     2. the type is drawn up and tightened, so the last line of the
+        schedule finishes near 34% instead of 38%.
+
+   The halo under the schedule is raised too: the dome is pale cream and
+   the body ink is bronze, so on the rows nearest it the type needs its
+   own light to sit on, not the painting's. */
+.ev-card--wedding .ev-bg {
+  transform: scale(1.08) translateY(3.7%);
+  object-position: center bottom;
+}
+.ev-card.ev-card--wedding.is-visible video.ev-bg {
+  transform: scale(1.08) translateY(3.7%);
+}
+.ev-card--wedding .ev-content {
+  padding-top: clamp(22px, 4.5svh, 52px);
+}
+.ev-card--wedding .ev-schedule {
+  margin-top: clamp(4px, 0.7vh, 9px);
+}
+.ev-card--wedding .ev-sch-row {
+  margin-bottom: clamp(2px, 0.3vh, 5px);
+  line-height: 1.32;
+  /* stacked halos were three coats of cream against a pale dome. On the
+     night film one close, tight shadow is all the row needs to hold its
+     edge — piling them up only fogs the type. */
+  text-shadow: 0 1px 3px rgba(7, 11, 24, 0.62), 0 0 12px rgba(7, 11, 24, 0.4);
+}
+
+
+/* ============================================================
+   MEET THE COUPLE
+   One keepsake card and one framed portrait, both pre-composited
+   watercolour art (card_mtc.webp, image_mtc.webp) — the bow, the
+   dashed rule, the lace scallops and the corner washes are all
+   baked into the two images. The only thing laid on top in code is
+   the verse, set inside the card's dashed border, and the flourish
+   underneath the photo (border2_mtc.webp) that closes the section.
+   ============================================================ */
+.meet-couple {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #f8ead9;
+  background-image: url("assets/meet_the_couple/bg_mtc.webp");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  --mtc-ink:    #5a4130;
+  --mtc-accent: #a3803f;
+  --mtc-halo:   rgba(255, 250, 240, 0.92);
+  /* matches .bl-page--first's --seam-top — sampled off the rendered
+     join between bg_mtc.webp's floor and the blessings page's own top
+     row, so the two arrive at the same value across the cut */
+  --seam-bot:   #cabc8f;
+}
+
+/* the hard cut into Blessings, softened — same two-ramp band the
+   event cards and blessing leaves use at every other join, just
+   hung off the section itself since this background is a flat image
+   rather than an .ev-art/.bl-art wrapper. */
+.meet-couple::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: clamp(74px, 12vh, 138px);
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--seam-bot) 0%, transparent 44%),
+    linear-gradient(0deg, var(--seam-bot) 0%, transparent 100%);
+}
+
+.mtc-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: min(92%, 400px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(28px, 5.5svh, 52px) 0 clamp(36px, 7svh, 64px);
+}
+
+.mtc-heading {
+  margin: 0 0 clamp(16px, 3.4svh, 28px);
+  font-family: var(--font-script);
+  font-size: clamp(2.1rem, 9.6vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #5f7350;
+  text-align: center;
+}
+
+/* ── the card ──
+   card_mtc.webp is the paper, the bow and the dashed rule; the verse
+   sits inside that dashed rectangle, in normal flow — the close line
+   is simply the third line of it, not pinned to the foot of the
+   card, so it reads as part of the same verse instead of a stray
+   caption stranded near the deckled edge. */
+.mtc-card {
+  position: relative;
+  width: 100%;
+}
+.mtc-card-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.mtc-card-text {
+  position: absolute;
+  inset: 24% 11% auto;
+  display: grid;
+  gap: clamp(9px, 2.1svh, 15px);
+  text-align: center;
+}
+.mtc-close {
+  margin-top: clamp(4px, 1svh, 9px);
+}
+.mtc-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(clamp(0.86rem, 3.9vw, 1.02rem), 2.15svh);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.42;
+  color: var(--mtc-ink);
+  text-wrap: balance;
+}
+
+/* ── the photo ──
+   image_mtc.webp is the scalloped frame, the lace and the two bows;
+   the breathe is the same idle the resort estate uses in the venue
+   section — a few pixels of rise over a slow, unhurried count, so
+   the portrait feels held rather than static once it has arrived. */
+.mtc-photo-frame {
+  display: block;
+  width: 100%;
+  margin-top: clamp(18px, 3.6svh, 32px);
+  pointer-events: none;
+}
+.mtc-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  will-change: transform;
+}
+.meet-couple.is-visible .mtc-photo {
+  animation: mtcPhotoBreathe 12s ease-in-out 1500ms infinite;
+}
+@keyframes mtcPhotoBreathe {
+  0%, 100% { transform: translateY(0)      scale(1);     }
+  50%      { transform: translateY(-4px)   scale(1.008); }
+}
+
+/* ── the closing flourish ──
+   A slow heartbeat — one small double-pulse every few seconds, not a
+   metronome — under the photo, the same width discipline as the
+   estate frame above it. */
+.mtc-flourish {
+  display: block;
+  width: min(64%, 240px);
+  height: auto;
+  margin-top: clamp(20px, 4svh, 36px);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  transform-origin: center;
+}
+.meet-couple.is-visible .mtc-flourish {
+  animation: mtcHeartbeat 3.6s ease-in-out 2200ms infinite;
+}
+@keyframes mtcHeartbeat {
+  0%, 100% { transform: scale(1);    }
+  14%      { transform: scale(1.07); }
+  28%      { transform: scale(1);    }
+  42%      { transform: scale(1.05); }
+  56%      { transform: scale(1);    }
+}
+
+.mtc-reveal {
+  opacity: 0;
+  transform: translateY(30px) scale(0.94);
+  transition:
+    opacity 850ms ease var(--mtc-delay, 0ms),
+    transform 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--mtc-delay, 0ms);
+}
+.meet-couple.is-visible .mtc-reveal { opacity: 1; transform: translateY(0) scale(1); }
+
+/* the verse writes itself in one line at a time, after the card
+   itself has landed — see initMeetCouple() for the delay math */
+.mtc-line-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 650ms ease var(--mtc-line-delay, 0ms),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--mtc-line-delay, 0ms);
+}
+.meet-couple.is-visible .mtc-line-reveal { opacity: 1; transform: translateY(0); }
+
+
+/* ============================================================
+   BLESSINGS
+   Two leaves of the same courtyard film. The family is set in the
+   cream sky above the blossom tree — the tree enters at about 48% —
+   in the house blessings layout: tracked-cap headings, one household
+   to a line, the relation in brackets on the elders.
+   ============================================================ */
+.blessings { position: relative; width: 100%; }
+
+.bl-page {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sky, #f7eada);
+}
+.bl-page--first {
+  --sky:      #f7eada;
+  /* The first leaf sits straight under the Pheras card. Matches
+     .ev-card--wedding's --seam-bot; the long ramp is here because the
+     fire on that film's floor can only take a short one. */
+  --seam-top: #bda591;
+  --seam-top-h: clamp(110px, 17vh, 180px);
+  /* blessings -> venue: the ledge with the diya bowl is hard detail on
+     the edge, so it is softened on this side too. 30% ledge #bb966a /
+     70% venue paper #fdf2e7, leaning light because "Our destination"
+     sits right at the top of the venue. */
+  --seam-bot: #e9d6c1;
+}
+.bl-page--last {
+  --sky:      #f7eada;
+  /* bride page only: meets .bl-page--first's --seam-bot (the diya ledge
+     softened toward this leaf's #f8e5d0 sky) */
+  --seam-top: #e9d6c1;
+  --seam-top-h: clamp(48px, 7vh, 76px);
+  --seam-bot: #d6c1a5;
+}
+/* ── where the type sits on the leaf ──
+   The film's cream sky runs from about 4% to 48%, where the blossom tree
+   comes in from the left. Leaf 2 is a long list and very nearly fills that
+   band on its own, so it starts high. Leaf 1 is six households — barely half
+   the height — and starting it at the same 5.5% left the whole middle of the
+   courtyard empty. It is dropped to sit CENTRED in the band instead, so the
+   names finish just above the canopy rather than a third of the way down. */
+.bl-page--first .bl-content {
+  padding-top: clamp(58px, 14.5svh, 132px);
+}
+/* Groom page: this leaf is the ONLY leaf and ends on the closing line,
+   which at the drop above ran into the top of the blossom tree. Lifted so
+   the last line finishes on clear sky. */
+.bl-page--first:only-child .bl-content {
+  padding-top: clamp(40px, 9.5svh, 90px);
+}
+.bl-page--last .bl-content {
+  padding-top: clamp(22px, 4.2svh, 40px);
+}
+.bl-page--last .bl-list { gap: clamp(4px, 0.7svh, 7px); }
+.bl-page--last .bl-heading--second { margin-top: clamp(10px, 1.8svh, 16px); }
+.bl-page--last .bl-close { margin-top: clamp(10px, 1.6svh, 16px); }
+
+.bl-content {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: min(92%, 380px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(28px, 5.5svh, 52px) 12px clamp(28px, 6svh, 56px);
+  text-align: center;
+  --bl-ink:    #5d3f56;
+  --bl-accent: #a3803f;
+  --bl-halo:   rgba(255, 250, 240, 0.94);
+}
+
+.bl-heading {
+  max-width: 27ch;
+  margin: 0 0 clamp(8px, 1.4svh, 14px);
+  font-family: var(--font-caps);
+  font-size: min(clamp(0.72rem, 3.2vw, 0.88rem), 1.85svh);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  color: var(--bl-accent);
+  text-shadow: 0 0 8px var(--bl-halo), 0 0 20px var(--bl-halo);
+  text-wrap: balance;
+}
+.bl-heading--second { margin-top: clamp(14px, 2.4svh, 22px); }
+
+.bl-list {
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 0.9svh, 9px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bl-entry { width: 100%; }
+
+.bl-names,
+.bl-rel,
+.bl-close {
+  text-shadow:
+    0 0 3px  rgba(255, 250, 240, 1),
+    0 0 7px  rgba(255, 250, 240, 1),
+    0 0 17px rgba(255, 250, 240, 0.95),
+    0 0 32px rgba(255, 250, 240, 0.85);
+}
+
+.bl-names {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(clamp(0.84rem, 3.6vw, 0.98rem), 2.15svh);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--bl-ink);
+  text-wrap: balance;
+}
+.bl-list--kin .bl-names {
+  font-size: min(clamp(0.7rem, 3vw, 0.84rem), 1.85svh);
+  white-space: nowrap;
+}
+.bl-rel {
+  font-weight: 500;
+  color: #8a5a6c;
+}
+.bl-list--kin { gap: clamp(6px, 1.1svh, 10px); }
+
+.bl-close {
+  margin: clamp(14px, 2.4svh, 24px) 0 0;
+  font-family: var(--font-display);
+  font-size: min(clamp(0.86rem, 3.7vw, 1rem), 2.2svh);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--bl-ink);
+}
+
+.bl-heading,
+.bl-entry,
+.bl-close {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 900ms ease var(--bl-delay, 0ms),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) var(--bl-delay, 0ms);
+}
+.bl-page.is-visible .bl-heading,
+.bl-page.is-visible .bl-entry,
+.bl-page.is-visible .bl-close {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-height: 730px) {
+  .bl-content { padding-top: 2.4svh; }
+  /* leaf 1 still drops, but by less: on a short screen the same six
+     households eat a far bigger share of the band */
+  .bl-page--first .bl-content { padding-top: clamp(34px, 9svh, 66px); }
+  .bl-page--first:only-child .bl-content { padding-top: clamp(26px, 6.5svh, 48px); }
+  .bl-heading { margin-bottom: clamp(5px, 1svh, 9px); }
+  .bl-heading--second { margin-top: clamp(10px, 1.8svh, 16px); }
+  .bl-list { gap: clamp(3px, 0.65svh, 6px); }
+  .bl-close { margin-top: clamp(10px, 1.6svh, 16px); }
+}
+
+
+/* ============================================================
+   RSVP
+   A quiet paper page after the courtyard. Names on the left, the
+   hour a guest actually taps — the number, the call, the chat —
+   on the right. Square marks, not pills. Gold for the phone,
+   sage for WhatsApp, both taken off this invitation's own inks.
+   ============================================================ */
+.rsvp {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(48px, 8svh, 80px) 22px;
+  background:
+    linear-gradient(180deg, #d6c1a5 0%, #f3e6d4 14%, #f7f0e2 32%, #f7f0e2 100%);
+}
+.rsvp-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rsvp-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 56px;
+  margin: 0 auto 1.15rem;
+}
+.rsvp-rule-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(163, 128, 63, 0.55), transparent);
+}
+.rsvp-rule-mark {
+  width: 5px;
+  height: 5px;
+  background: var(--gold-deep);
+  opacity: 0.7;
+  transform: rotate(45deg);
+}
+
+.rsvp-heading {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-caps);
+  font-size: clamp(1.55rem, 6.2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: 0.38em;
+  text-indent: 0.38em;
+  color: var(--plum);
+}
+.rsvp-sub-rule {
+  width: 28px;
+  height: 1px;
+  margin-bottom: 1rem;
+  background: linear-gradient(to right, transparent, rgba(163, 128, 63, 0.6), transparent);
+}
+.rsvp-note {
+  margin: 0 0 1.7rem;
+  max-width: 300px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 3.7vw, 1.02rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.rsvp-contacts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+.rsvp-person {
+  padding: 0.95rem 0 0.7rem;
+  border-top: 1px solid rgba(163, 128, 63, 0.22);
+  text-align: left;
+}
+.rsvp-person:last-child { border-bottom: 1px solid rgba(163, 128, 63, 0.22); }
+
+.rsvp-name {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4.1vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--plum-deep);
+}
+.rsvp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.22rem 0;
+}
+.rsvp-num {
+  flex: 1;
+  font-family: var(--font-caps);
+  font-size: clamp(0.76rem, 3.1vw, 0.86rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rsvp-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+.rsvp-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  text-decoration: none;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rsvp-action svg { width: 15px; height: 15px; flex-shrink: 0; }
+.rsvp-action--phone {
+  background: rgba(163, 128, 63, 0.12);
+  border: 1px solid rgba(163, 128, 63, 0.36);
+  color: var(--gold-deep);
+}
+.rsvp-action--wa {
+  background: rgba(74, 99, 84, 0.10);
+  border: 1px solid rgba(74, 99, 84, 0.32);
+  color: #4a6354;
+}
+.rsvp-action:active { transform: scale(0.93); }
+@media (hover: hover) {
+  .rsvp-action--phone:hover {
+    background: rgba(163, 128, 63, 0.24);
+    border-color: rgba(163, 128, 63, 0.55);
+  }
+  .rsvp-action--wa:hover {
+    background: rgba(74, 99, 84, 0.20);
+    border-color: rgba(74, 99, 84, 0.5);
+  }
+  .rsvp-num:hover { color: var(--plum); }
+}
+
+.rsvp-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 850ms ease var(--rsvp-delay, 0ms),
+    transform 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--rsvp-delay, 0ms);
+}
+.rsvp.is-visible .rsvp-reveal { opacity: 1; transform: translateY(0); }
+/* Groom page: the RSVP follows the FIRST blessings leaf (there is no
+   second), so its top edge starts on that leaf's --seam-bot instead. */
+.rsvp--after-first {
+  background:
+    linear-gradient(180deg, #e9d6c1 0%, #f3e6d4 14%, #f7f0e2 32%, #f7f0e2 100%);
+}
+
+
+/* ============================================================
+   COUNTDOWN
+   The courtyard painting IS the section. Four empty plaques hang on
+   the wall; the numbers sit in their openings, measured off the file
+   (941×1672). The art is locked to that ratio at the section's width
+   so a tall phone never cover-crops the two outer plaques.
+   ============================================================ */
+.countdown-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f1e1cd;
+}
+.cd-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 941 / 1672;
+  container-type: inline-size;
+}
+.cd-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* heading — the open sky under the awning, above the chains.
+   The repainted courtyard took the blossom branch out of the top-left,
+   so the heading no longer has to tuck up under the awning to stay off
+   it. It is centred in the bare band instead: awning hem at 11%, the
+   chains start at 29%, and this block is about 9% tall. */
+.cd-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 19.5%;
+  z-index: 2;
+  width: min(70%, 270px);
+  margin: 0 auto;
+  text-align: center;
+  pointer-events: none;
+}
+.countdown-eyebrow {
+  margin: 0;
+  color: var(--gold-deep);
+  font-family: var(--font-caps);
+  font-size: min(clamp(0.62rem, 2.8vw, 0.76rem), 1.7svh);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(253, 246, 236, 0.92);
+}
+.cd-forever {
+  margin: clamp(2px, 0.5vh, 6px) 0 0;
+  color: var(--plum);
+  font-family: var(--font-script);
+  font-size: min(clamp(2.4rem, 11vw, 3.4rem), 5.4svh);
+  font-weight: 700;
+  line-height: 0.95;
+  text-shadow: 0 2px 14px rgba(253, 246, 236, 0.92);
+}
+.countdown-eyebrow span.cd-space { width: 0.6em; }
+.countdown-eyebrow span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(3px);
+  transition:
+    opacity 0.62s ease calc(260ms + var(--letter-delay, 0ms)),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) calc(260ms + var(--letter-delay, 0ms)),
+    filter 0.62s ease calc(260ms + var(--letter-delay, 0ms));
+}
+.countdown-section.is-visible .countdown-eyebrow span {
+  opacity: 1;
+  transform: translateY(0);
+  filter: none;
+}
+
+.countdown-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(5px);
+  transition:
+    opacity 0.95s ease 80ms,
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 80ms,
+    filter 0.95s ease 80ms;
+}
+.countdown-section.is-visible .countdown-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  /* none, not blur(0): any filter left on makes Safari paint the element
+     inside its own box, and the script's swashes ("Forever") are cut */
+  filter: none;
+}
+
+/* ── the four plaques ──
+   Inner openings measured off count.webp at 941×1672:
+
+       pane        left  …  width         top  …  height
+       days        6.4 % … 14.2 %       39.5 % …  9.8 %
+       hours      31.1 % … 14.1 %       39.5 % …  9.8 %
+       minutes    53.7 % … 14.1 %       39.5 % …  9.8 %
+       seconds    78.5 % … 14.1 %       39.5 % …  9.8 %
+
+   Re-measure and change only these four rules if the painting is redrawn. */
+.cd-pane {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  pointer-events: none;
+  top: 39.5%;
+  height: 9.8%;
+}
+.cd-pane--days    { left: 6.4%;  width: 14.2%; }
+.cd-pane--hours   { left: 31.1%; width: 14.1%; }
+.cd-pane--minutes { left: 53.7%; width: 14.1%; }
+.cd-pane--seconds { left: 78.5%; width: 14.1%; }
+
+.cd-num {
+  color: var(--plum-deep);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 7.2cqw;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 6px rgba(253, 246, 236, 0.9);
+  transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+}
+.cd-pane--days .cd-num { font-size: 6.4cqw; }
+.cd-num.is-changing {
+  color: var(--gold-deep);
+  transform: translateY(-1px) scale(1.04);
+  text-shadow: 0 0 12px rgba(201, 168, 106, 0.55), 0 1px 6px rgba(253, 246, 236, 0.9);
+}
+
+/* The hashtag, closing the page on the courtyard floor. The postbox
+   stands to 92.4% of the painting, so below that the flagstones are clear
+   from edge to edge — the line is centred in that band. Same face and ink
+   as the hero's hashtag; the halo lifts it off the paving lines. */
+.cd-hashtag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.1%;
+  z-index: 2;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 5.4cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: var(--gold-deep);
+  text-shadow: 0 1px 2px rgba(253, 248, 239, 0.95), 0 1px 12px rgba(253, 248, 239, 0.92);
+  pointer-events: none;
+  transition-delay: 600ms;
+}
+
+.cd-unit {
+  color: var(--gold-deep);
+  font-family: var(--font-caps);
+  font-size: 2.15cqw;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(253, 246, 236, 0.9);
+}
+
+
+/* ============================================================
+   VENUE  (finding us)
+   The cream blossom sheet, the estate, a Maps plaque, then three
+   ways to arrive — laid out from the family's maps reference.
+   ============================================================ */
+.maps-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #f7f0e2;
+  background-image: url("assets/map/map_bg.webp");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  --mp-sage:   #5f7350;
+  --mp-rose:   #b8798c;
+  --mp-gold:   #a3803f;
+  --mp-ink:    #5d3f56;
+}
+
+.mp-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: min(90%, 400px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(28px, 5svh, 48px) 0 clamp(32px, 6svh, 56px);
+  text-align: center;
+}
+
+.mp-kicker {
+  margin: 0;
+  font-family: var(--font-caps);
+  font-size: clamp(0.62rem, 2.7vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  text-transform: uppercase;
+  color: var(--mp-gold);
+}
+.mp-kicker--second { margin-top: clamp(18px, 3svh, 28px); }
+
+.mp-flourish {
+  display: block;
+  width: 36px;
+  height: 10px;
+  margin: 8px 0 14px;
+  background:
+    linear-gradient(to right, transparent, var(--mp-gold), transparent) center / 100% 1px no-repeat;
+  position: relative;
+}
+.mp-flourish::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border: 1px solid var(--mp-rose);
+  transform: rotate(45deg);
+  background: #f7f0e2;
+}
+
+.mp-pin {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-bottom: 4px;
+  color: var(--mp-rose);
+}
+.mp-pin svg { width: 100%; height: 100%; fill: currentColor; }
+
+.mp-title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(2.2rem, 10.4vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mp-sage);
+}
+.mp-city {
+  margin: 6px 0 0;
+  font-family: var(--font-caps);
+  font-size: clamp(0.58rem, 2.5vw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: var(--mp-rose);
+}
+
+/* ── the estate ──
+   The frame is what the section's stagger fades up; the painting inside
+   is what keeps moving afterwards. It breathes — a 12s rise and fall of
+   about four pixels with a whisper of scale under it, the pace of the
+   afternoon rather than of an animation. The delay clears the reveal:
+   the frame's own transition is 950ms on top of a stagger that reaches
+   it around 380ms, so nothing starts drifting until it has landed. */
+.mp-estate-frame {
+  display: block;
+  width: min(88%, 320px);
+  margin: clamp(8px, 1.5svh, 16px) 0 0;
+  pointer-events: none;
+}
+.mp-estate {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  will-change: transform;
+}
+.maps-screen.is-visible .mp-estate {
+  animation: mpEstateBreathe 12s ease-in-out 1700ms infinite;
+}
+@keyframes mpEstateBreathe {
+  0%, 100% { transform: translateY(0)      scale(1);     }
+  50%      { transform: translateY(-4px)   scale(1.008); }
+}
+
+/* ── the three ways to arrive ──
+   Each one comes in from the side it would really come from and then
+   never quite settles. The <img> is deliberately NOT the .mp-reveal
+   element — the <li> is — because a looping transform and a reveal
+   transform cannot share one element; the loop would win outright and
+   the row would never fade up.
+
+   The idle rhythms are deliberately different, and that difference is
+   the whole effect: the car rocks slowly on its springs, the train
+   chugs at roughly twice that rate with a heavier lean, the plane holds
+   the longest line of all and banks as it goes. Three identical bobs
+   would read as one animation applied three times. */
+.mp-vehicle {
+  opacity: 0;
+  will-change: transform;
+}
+.maps-screen.is-visible .mp-vehicle--car {
+  animation:
+    mpCarArrive 1100ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both,
+    mpCarRock   3600ms ease-in-out 1650ms infinite;
+}
+.maps-screen.is-visible .mp-vehicle--train {
+  animation:
+    mpTrainArrive 1300ms cubic-bezier(0.22, 1, 0.32, 1) 700ms both,
+    mpTrainChug   1500ms ease-in-out 2050ms infinite;
+}
+.maps-screen.is-visible .mp-vehicle--plane {
+  animation:
+    mpPlaneArrive 1250ms cubic-bezier(0.16, 1, 0.3, 1) 880ms both,
+    mpPlaneGlide  5200ms ease-in-out 2150ms infinite;
+}
+
+/* the car rolls in from the left and dips onto its springs as it stops */
+@keyframes mpCarArrive {
+  0%   { opacity: 0; transform: translateX(-34px) rotate(-1.6deg); }
+  55%  { opacity: 1; }
+  78%  { transform: translateX(3px) rotate(0.9deg); }
+  100% { opacity: 1; transform: translateX(0) rotate(0); }
+}
+@keyframes mpCarRock {
+  0%, 100% { transform: translateY(0)      rotate(-0.55deg); }
+  50%      { transform: translateY(-1.5px) rotate(0.55deg);  }
+}
+
+/* the train is heavier: it comes further, arrives slower, and stops dead */
+@keyframes mpTrainArrive {
+  0%   { opacity: 0; transform: translateX(-46px); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes mpTrainChug {
+  0%, 100% { transform: translateY(0)    rotate(-0.3deg); }
+  25%      { transform: translateY(-1px) rotate(0.15deg); }
+  50%      { transform: translateY(0)    rotate(0.3deg);  }
+  75%      { transform: translateY(-1px) rotate(-0.15deg); }
+}
+
+/* the plane comes the other way, nose slightly up, and keeps banking */
+@keyframes mpPlaneArrive {
+  0%   { opacity: 0; transform: translate3d(38px, -7px, 0) rotate(3.2deg); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+}
+@keyframes mpPlaneGlide {
+  0%, 100% { transform: translate3d(0, 2px, 0)     rotate(-1.1deg); }
+  30%      { transform: translate3d(2px, -2.5px, 0) rotate(0.6deg);  }
+  65%      { transform: translate3d(-2px, -1px, 0)  rotate(1.2deg);  }
+}
+
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  margin: clamp(10px, 1.8svh, 16px) 0 0;
+  padding: 0.72em 1.15em;
+  border: 1px solid rgba(163, 128, 63, 0.55);
+  border-radius: 0;
+  background: rgba(253, 248, 239, 0.72);
+  color: var(--mp-gold);
+  font-family: var(--font-caps);
+  font-size: clamp(0.58rem, 2.5vw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-indent: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 220ms ease, border-color 220ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mp-btn-pin {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.mp-btn:active { transform: translateY(1px); }
+@media (hover: hover) {
+  .mp-btn:hover,
+  .mp-btn:focus-visible {
+    background: rgba(163, 128, 63, 0.12);
+    border-color: rgba(163, 128, 63, 0.8);
+  }
+}
+
+.mp-address {
+  max-width: 34ch;
+  margin: clamp(10px, 1.8svh, 16px) 0 0;
+  font-family: var(--font-caps);
+  font-size: clamp(0.56rem, 2.4vw, 0.68rem);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.14em;
+  text-indent: 0;
+  text-transform: uppercase;
+  color: var(--mp-rose);
+  text-wrap: balance;
+}
+
+.mp-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin: clamp(12px, 2svh, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-way {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+}
+.mp-way img {
+  display: block;
+  width: 100%;
+  height: clamp(52px, 14vw, 68px);
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mp-way-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.78rem, 3.3vw, 0.9rem);
+  font-weight: 600;
+  color: var(--mp-ink);
+}
+.mp-way-copy {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(0.62rem, 2.6vw, 0.72rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.mp-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 850ms ease var(--mp-delay, 0ms),
+    transform 950ms cubic-bezier(0.16, 1, 0.3, 1) var(--mp-delay, 0ms);
+}
+.maps-screen.is-visible .mp-reveal { opacity: 1; transform: translateY(0); }
+
+
+/* Velora credit — thin strip under the last painting, inside #device-frame. */
+.site-credit {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  font-family: var(--font-caps);
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  background: #f1e1cd;
+}
+.site-credit a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+
+#device-frame { width: 100%; }
+
+@media (min-width: 600px) {
+  html, body { background: #2b2028; }
+
+  #device-frame {
+    position: relative;
+    width: 480px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .intro-screen,
+  .ivory-dissolve,
+  .logo-screen {
+    left: 50%;
+    right: auto;
+    width: 480px;
+    margin-left: -240px;
+  }
+
+  .music-btn { right: calc(50vw - 240px + clamp(10px, 3.4vw, 24px)); }
+}
+
+
+/* ============================================================
+   PHONE — the lightweight cut
+
+   THE SECTION USED TO GO WHITE HERE, and only on a phone. Every image in the
+   invitation vanished at once — ground, card, bird, petals — a few seconds
+   in, leaving the text standing on nothing. Text survives because glyphs come
+   out of a separate atlas; images going and staying gone is WebKit throwing
+   away decoded bitmaps under memory pressure and then not getting them back,
+   which means the page was not spiking over the budget, it was sitting over
+   it. Desktop has the headroom and never showed it.
+
+   Splitting the ground into a head and a tiled strip (3e43c82d) halved the
+   decoded bytes and was not enough, because the rest of the cost is not in
+   the images at all — it is in the compositor surfaces held around them.
+
+   So the cuts are all here, under 600px, and the desktop column above is
+   untouched: it is the one the couple review the artwork on.
+   ============================================================ */
+@media (max-width: 599px) {
+
+  /* ── the two big paintings, at the size the phone actually draws them ──
+     941 is the right width for the 480px desktop column at DPR 2. A phone
+     draws this section at about 390 CSS px, but a bitmap is decoded at its
+     INTRINSIC size before it is scaled down, so the phone was paying 6.06 MB
+     for the ground and 6.00 MB for the card to put them on a 390px sheet.
+     The 720 variants are 3.55 and 3.51 — still 1.85x on a DPR-3 screen, and
+     these are watercolours with no hard edge in them to lose.
+
+     The strip is swapped too, and it has to be. Both grounds are drawn at
+     background-size 100%, so a 941 strip under a 720 painting would render
+     its grain finer than the painting's floor and put a visible seam at the
+     join the strip exists to hide. */
+  .invite-screen {
+    background-image:
+      url("assets/invite/invitebg-head-sm.webp?v=1"),
+      url("assets/invite/invitebg-strip-sm.webp?v=1");
+  }
+  /* the card itself is an <img>, so its phone copy is chosen by the
+     <picture> in the markup — see index.html */
+
+  /* ── the card's resting shadow ──
+     invCardSettle is `forwards`, so the card kept `drop-shadow(...)` FOR
+     EVER. A filter allocates a rasterised surface the size of the element,
+     and this element is the full-height card inside .inv-swing, which never
+     stops drifting — so that surface was live and being recomposited for the
+     whole visit. It is a 12% alpha shadow: on a phone it is worth almost
+     nothing to look at and it was one of the two most expensive things in
+     the section. The landing still blurs into focus; it simply lands without
+     a shadow under it. */
+  .invite-screen.is-revealed .inv-card { animation-name: invCardSettleLite; }
+
+  /* ── fewer petals ──
+     PETAL_MAX and the interval are cut in initPetals() at the same
+     breakpoint. Each petal in flight is its own compositor layer, and the
+     count is what turns them from decoration into a cost. */
+}
+@keyframes invCardSettleLite {
+  0%   { filter: blur(6px); }
+  100% { filter: none; }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   The film is left where it is and the words are simply set down where they
+   were always going to land. (script.js pauses the video on its first frame,
+   so the hero reads as the still artwork.)
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .hn-line, .hn-amp,
+  .hero-date, .hero-venue, .hero-logo, .hero-hashtag,
+  .scroll-cue,
+  .inv-ganesha, .inv-invoke, .inv-eyebrow, .inv-elders, .inv-word,
+  .in-line, .in-amp {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-venue::after { transform: scaleX(1) !important; transition: none !important; }
+  .scroll-cue { transform: translateX(-50%) !important; }
+  /* the lamp is still lit, it simply does not breathe */
+  .hero-glow { opacity: 0.9 !important; animation: none !important; }
+  .hero-glow::after { animation: none !important; opacity: 0.8 !important; }
+  .scroll-arrows i { animation: none !important; opacity: 0.75 !important; }
+  .begin-button .begin-main { animation: none !important; }
+  .intro-screen { transition: opacity 300ms ease !important; }
+  /* the mark is simply shown and hidden, at rest — no zoom, no sweep */
+  .logo-screen { transition: opacity 300ms ease !important; }
+  .logo-mark { transform: none !important; opacity: 1 !important; }
+  .logo-screen.is-active .logo-mark,
+  .logo-screen.is-active.is-out .logo-mark { animation: none !important; }
+  .logo-mark::before, .logo-screen.is-active .logo-mark::before { animation: none !important; opacity: 0 !important; }
+  /* the card is hung and still */
+  .inv-swing { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .inv-card { animation: none !important; filter: drop-shadow(0 7px 13px rgba(122, 84, 72, 0.12)) !important; }
+  /* the bird is purely decorative and aria-hidden, and a bird frozen
+     mid-flap is stranger than no bird — so it simply does not come, and
+     without him there is nothing to shed petals either (initPetals()
+     returns early, so this is only a belt-and-braces) */
+  .inv-bird, .inv-petals { display: none !important; }
+  .mb-wave { animation: none !important; opacity: 0 !important; }
+  .ev-day, .ev-month, .ev-title, .ev-sub, .ev-time, .ev-note, .ev-verse, .ev-sch-row {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .ev-subject-img { animation: none !important; }
+  .ev-subject { transition: none !important; opacity: 1 !important; }
+  .ev-dress {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .ev-sw--shimmer { animation: none !important; background-position: 0 0 !important; }
+  .ev-motes, .ev-stars, .ev-shooting, .ev-petals, .ev-fireworks { display: none !important; }
+  .bl-heading, .bl-entry, .bl-close {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .rsvp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* the estate stands still and the three vehicles are simply already
+     here — the arrival is what carries their opacity, so it has to be
+     handed back explicitly or they never appear at all */
+  .mp-estate,
+  .mp-vehicle {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .mtc-reveal,
+  .mtc-line-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mtc-photo,
+  .mtc-flourish {
+    animation: none !important;
+    transform: none !important;
+  }
+  .countdown-reveal,
+  .countdown-eyebrow span {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HAND-OVERS OUTSIDE THE EVENT / BLESSING CARDS
+   Same seam device as THE SEAM DISSOLVE. Colours sampled off the
+   rendered page with every band switched off.
+   ============================================================ */
+/* hero -> invite: the hero floor (#ccbc8e) eases into the invite's top
+   row (#cbbda1). Soft art on the invite side, so one band is enough. */
+.hero-screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  z-index: 2;
+  height: calc(clamp(60px, 9vh, 110px) + 2px);
+  pointer-events: none;
+  --seam-c: #cbbda1;
+  background: linear-gradient(0deg,
+      color-mix(in srgb, var(--seam-c) 100%, transparent) 0%,
+      color-mix(in srgb, var(--seam-c) 97.2%, transparent) 10%,
+      color-mix(in srgb, var(--seam-c) 89.6%, transparent) 20%,
+      color-mix(in srgb, var(--seam-c) 78.4%, transparent) 30%,
+      color-mix(in srgb, var(--seam-c) 64.8%, transparent) 40%,
+      color-mix(in srgb, var(--seam-c) 50%, transparent) 50%,
+      color-mix(in srgb, var(--seam-c) 35.2%, transparent) 60%,
+      color-mix(in srgb, var(--seam-c) 21.6%, transparent) 70%,
+      color-mix(in srgb, var(--seam-c) 10.4%, transparent) 80%,
+      color-mix(in srgb, var(--seam-c) 2.8%, transparent) 90%,
+      color-mix(in srgb, var(--seam-c) 0%, transparent) 100%);
+}
+/* blessings -> venue (top, short: the kicker sits right there) and
+   venue -> countdown (bottom, into the courtyard's top row #e8dcc9) */
+.maps-screen::before,
+.maps-screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.maps-screen::before {
+  top: -2px;
+  height: calc(clamp(48px, 7vh, 76px) + 2px);
+  --seam-c: #e9d6c1;
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--seam-c) 100%, transparent) 0%,
+      color-mix(in srgb, var(--seam-c) 97.2%, transparent) 10%,
+      color-mix(in srgb, var(--seam-c) 89.6%, transparent) 20%,
+      color-mix(in srgb, var(--seam-c) 78.4%, transparent) 30%,
+      color-mix(in srgb, var(--seam-c) 64.8%, transparent) 40%,
+      color-mix(in srgb, var(--seam-c) 50%, transparent) 50%,
+      color-mix(in srgb, var(--seam-c) 35.2%, transparent) 60%,
+      color-mix(in srgb, var(--seam-c) 21.6%, transparent) 70%,
+      color-mix(in srgb, var(--seam-c) 10.4%, transparent) 80%,
+      color-mix(in srgb, var(--seam-c) 2.8%, transparent) 90%,
+      color-mix(in srgb, var(--seam-c) 0%, transparent) 100%);
+}
+.maps-screen::after {
+  bottom: -2px;
+  height: calc(clamp(74px, 12vh, 138px) + 2px);
+  --seam-c: #e8dcc9;
+  background: linear-gradient(0deg,
+      color-mix(in srgb, var(--seam-c) 100%, transparent) 0%,
+      color-mix(in srgb, var(--seam-c) 97.2%, transparent) 10%,
+      color-mix(in srgb, var(--seam-c) 89.6%, transparent) 20%,
+      color-mix(in srgb, var(--seam-c) 78.4%, transparent) 30%,
+      color-mix(in srgb, var(--seam-c) 64.8%, transparent) 40%,
+      color-mix(in srgb, var(--seam-c) 50%, transparent) 50%,
+      color-mix(in srgb, var(--seam-c) 35.2%, transparent) 60%,
+      color-mix(in srgb, var(--seam-c) 21.6%, transparent) 70%,
+      color-mix(in srgb, var(--seam-c) 10.4%, transparent) 80%,
+      color-mix(in srgb, var(--seam-c) 2.8%, transparent) 90%,
+      color-mix(in srgb, var(--seam-c) 0%, transparent) 100%);
+}
+/* bride page: the venue follows the RSVP (flat #f7f0e2), not the
+   blessings ledge, so its top band eases out of that colour instead */
+.rsvp ~ .maps-screen::before { --seam-c: #f7f0e2; }
+/* ============================================================
+   WARDROBE PLANNER  (between the Pheras and the Blessings)
+   The painted dressing room (wardrobe.webp, 941x1672) is the page. The
+   stage is the art's own aspect and at least a screen tall; everything
+   over it is placed in % of the stage and sized in cqw of it, so the
+   outfits stay on the painted rail at every width:
+     open sunset sky        y    0- 550  title, hanging plaques, dress code
+     the gold rail          y  756- 767  x 145-828
+     the floor              y 1430-1672
+   Every outfit file is 1448x1086 with its hooks ~8% down, every footwear
+   file 3:1, so one placement fits all four events.
+   The join in from the Pheras: the night card's foot already eases to
+   #bda591 (.ev-card--wedding --seam-bot), so the dawn veil starts on that
+   colour and climbs into cream over a long smoothstep ramp. The join out
+   is the art's floor feathered to #f0dac7, which the Blessings leaf
+   picks up (.wardrobe + .blessings .bl-page--first).
+   ============================================================ */
+.wardrobe {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #bda591;
+}
+/* this sheet has no p/h2 reset (the house planner was built on one) */
+.wardrobe p, .wardrobe h2 { margin: 0; }
+.wardrobe-stage {
+  --art-w: max(100%, calc(100svh * 941 / 1672));
+  position: relative;
+  width: var(--art-w);
+  margin-left: min(0px, calc((100% - var(--art-w)) / 2));
+  aspect-ratio: 941 / 1672;
+  container-type: inline-size;
+}
+.wardrobe-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* feather the art's foot into the cream the Blessings page opens on
+   (240,218,199 — the floor's own average), below the shoes (which end at
+   ~95%), so the join is flat colour on both sides */
+.wardrobe-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: 4.5%;
+  pointer-events: none;
+  background: linear-gradient(0deg, #f0dac7 0%, rgba(240, 218, 199, 0) 100%);
+}
+/* the dawn veil: the sunset is the busiest part of the picture and the
+   whole top third carries type, so a soft cream wash comes down out of
+   the lead-in band and thins to nothing above the shelf. Edgeless, full
+   width, the sky's colour still showing through it. It also feathers
+   the art's top edge into the band. */
+.wardrobe-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 1;
+  height: 38%;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    #bda591 0%,
+    #c3ac98 1.5%,
+    #d1bdab 4%,
+    #e1d0c2 7%,
+    #eee2d8 10%,
+    rgba(250, 239, 232, 0.9) 13%,
+    rgba(250, 239, 232, 0.7) 22%,
+    rgba(250, 239, 232, 0.54) 40%,
+    rgba(250, 239, 232, 0.5) 66%,
+    rgba(250, 239, 232, 0.2) 86%,
+    rgba(250, 239, 232, 0) 100%);
+}
+
+/* ── the title, in the open sky ── */
+.wardrobe-header {
+  position: absolute;
+  top: 2.6%;
+  left: 12%;
+  right: 12%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.wardrobe-rule {
+  display: none;          /* the header is title + instruction only */
+  align-items: center;
+  gap: 1.6cqw;
+  width: 30cqw;
+  margin-bottom: 2.2cqw;
+}
+.wardrobe-rule span { flex: 1; height: 1px; background: var(--gold-deep); opacity: 0.8; }
+.wardrobe-rule i {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  background: var(--gold-deep);
+  transform: rotate(45deg);
+}
+.wardrobe-title {
+  font-family: var(--font-display);
+  font-size: 8.8cqw;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  color: #7a1846;
+  text-shadow: 0 0 2px rgba(253, 248, 240, 0.9), 0 0 14px rgba(253, 248, 240, 0.8);
+}
+/* the instruction, with a gold chevron either side bobbing down at the
+   plaques */
+.wardrobe-subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  margin-top: 1.2cqw;
+  font-family: var(--font-display);
+  font-size: 3.7cqw;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #7a2a42;
+  text-shadow: 0 0 1px rgba(255, 250, 244, 1), 0 0 6px rgba(255, 248, 240, 0.95), 0 0 14px rgba(255, 246, 236, 0.8);
+}
+.wardrobe-subtitle::before,
+.wardrobe-subtitle::after {
+  content: "";
+  flex-shrink: 0;
+  width: 1.3cqw;
+  height: 1.3cqw;
+  margin-top: -0.9cqw;
+  border-right: 1.5px solid var(--gold-deep);
+  border-bottom: 1.5px solid var(--gold-deep);
+  transform: rotate(45deg);
+  animation: hintBob 1.8s ease-in-out infinite;
+}
+@keyframes hintBob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 0.8cqw; }
+}
+
+/* ── the hanging tags ──
+   A gold rod across the sky with the four events hung off it on the
+   painted plaque (button.webp), one even row, and the plaques work as
+   one toggle: the chosen one comes forward (a touch larger, a warm glow,
+   its field filled deep rose, its name in cream) and swings gently as it
+   is picked; the rest stay cream. All four sway, very slightly, out of step. */
+.wardrobe-btns {
+  position: absolute;
+  top: 11.6%;
+  left: 13.5%;            /* inside the column even where a tall phone */
+  right: 13.5%;           /* trims the stage's sides (~12% each) */
+  z-index: 4;
+}
+.wardrobe-rail {
+  position: relative;
+  z-index: 1;             /* over the plaques' chains */
+  height: 0.6cqw;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(163, 130, 63, 0.35) 3%,
+    rgba(193, 160, 92, 0.95) 12%,
+    rgba(236, 212, 158, 1) 50%,
+    rgba(193, 160, 92, 0.95) 88%,
+    rgba(163, 130, 63, 0.35) 97%,
+    transparent 100%);
+  box-shadow: 0 -1px 0 rgba(255, 246, 220, 0.7), 0 1px 3px rgba(97, 54, 19, 0.22);
+}
+.wardrobe-rail::before,
+.wardrobe-rail::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6e7c4, var(--gold) 58%, #8a6a2e);
+  box-shadow: 0 1px 2px rgba(97, 54, 19, 0.3);
+  transform: translateY(-50%);
+}
+.wardrobe-rail::before { left: 0.6cqw; }
+.wardrobe-rail::after  { right: 0.6cqw; }
+
+.wardrobe-tags {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+.wardrobe-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  justify-self: center;
+  width: 17.6cqw;         /* the track less a little air each side */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 0;
+  animation: tagIdle 6.4s ease-in-out infinite;
+}
+.wardrobe-btn:nth-child(2) { animation-duration: 7.2s; animation-delay: -1.8s; }
+.wardrobe-btn:nth-child(3) { animation-duration: 6s;   animation-delay: -3.1s; }
+.wardrobe-btn:nth-child(4) { animation-duration: 6.8s; animation-delay: -0.9s; }
+/* picked: a soft swing that settles, then back to the idle sway */
+.wardrobe-btn.is-active {
+  animation: tagSwing 2.2s cubic-bezier(0.33, 0, 0.2, 1) 1, tagIdle 6.4s ease-in-out 2.2s infinite;
+}
+/* the invitation to tap: while nobody has picked yet, the unpicked
+   plaques give a small swing one after another (script.js, .is-nudge) */
+.wardrobe-btn.is-nudge {
+  animation: tagNudge 1.4s cubic-bezier(0.33, 0, 0.2, 1) 1, tagIdle 6.4s ease-in-out 1.4s infinite;
+}
+@keyframes tagNudge {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(4.5deg); }
+  48%  { transform: rotate(-2.6deg); }
+  74%  { transform: rotate(1.1deg); }
+  100% { transform: rotate(-0.5deg); }
+}
+@keyframes tagIdle {
+  0%, 100% { transform: rotate(-0.5deg); }
+  50%      { transform: rotate(0.5deg); }
+}
+@keyframes tagSwing {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(3deg); }
+  44%  { transform: rotate(-1.8deg); }
+  68%  { transform: rotate(0.9deg); }
+  100% { transform: rotate(-0.5deg); }
+}
+
+/* the plaque: button.webp, 1619x971. The chain runs from the top edge
+   (behind the rod) to the ring at ~22%; the board is x 2.5-97.5%,
+   y 22-88%, and its cream field, clear of the beaded border, is
+   x 7-93% and y 31-84% under the crown (48-84% at the sides). The art
+   arrives with the outfits (.has-art, set in script.js) so it never
+   competes with the hero. */
+.wardrobe-tag {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1619 / 971;
+  margin-top: -0.5cqw;    /* the chain starts behind the rod */
+  background: center / 100% 100% no-repeat;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1px 1.5px rgba(97, 54, 19, 0.2));
+  transition:
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter    700ms ease;
+}
+.wardrobe.has-art .wardrobe-tag { background-image: var(--art-tag, url("assets/wardrobe/button.webp")); }
+/* the chosen plaque: button_active.webp is button.webp with its field
+   filled deep rose (the garden's bougainvillea) inside a thin cream mat
+   and a fine gold line, so the gold frame and beaded band stay as
+   painted. It cross-fades in over the cream one. */
+.wardrobe-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.wardrobe.has-art .wardrobe-tag::before { background-image: var(--art-tag-active, url("assets/wardrobe/button_active.webp")); }
+.wardrobe-btn.is-active .wardrobe-tag::before { opacity: 1; }
+.wardrobe-tag-text {
+  position: absolute;
+  top: 36%;
+  bottom: 17%;
+  left: 9%;
+  right: 9%;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 3.5cqw;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 1;
+  text-align: center;
+  color: #4a2a1a;
+  transition: color 500ms ease, text-shadow 500ms ease;
+}
+.wardrobe-btn.is-active .wardrobe-tag {
+  transform: scale(1.05);
+  filter:
+    drop-shadow(0 2px 3px rgba(97, 54, 19, 0.26))
+    drop-shadow(0 0 2cqw rgba(255, 214, 170, 0.85));
+}
+.wardrobe-btn.is-active .wardrobe-tag-text {
+  color: #fff8ee;
+  text-shadow: 0 1px 2px rgba(50, 8, 22, 0.65), 0 0 6px rgba(50, 8, 22, 0.35);
+}
+.wardrobe-btn:focus-visible { outline: none; }
+.wardrobe-btn:focus-visible .wardrobe-tag-text { outline: 1px solid #7a1846; outline-offset: 0.4cqw; }
+@media (hover: hover) {
+  .wardrobe-btn:not(.is-active):hover .wardrobe-tag-text { color: #7a2a42; }
+}
+
+/* ── the dress code, under the plaques, still in the sky ──
+   A small "The Dress Code" kicker, the look's name, a gold flourish and
+   the line that describes it. A soft ivory glow (edgeless, radial) sits
+   behind the block so it holds over the sunset; on a swap the lines blur
+   out and the new ones rise into focus while the flourish redraws from
+   its centre. */
+.wardrobe-theme {
+  position: absolute;
+  top: 19.6%;
+  left: 13%;
+  right: 13%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.wardrobe-theme::before {
+  content: "";
+  position: absolute;
+  inset: -4cqw -6cqw -5cqw;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 248, 240, 0.9) 0%, rgba(255, 248, 240, 0.72) 50%, rgba(255, 248, 240, 0) 100%);
+}
+.wardrobe-theme-kicker {
+  font-family: var(--font-caps);
+  font-size: 2.3cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  color: #8a2e48;
+}
+.wardrobe-theme-text {
+  margin-top: 0.8cqw;
+  font-family: var(--font-display);
+  font-size: 7.2cqw;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.08;
+  color: #5a3214;
+  text-shadow: 0 0 1px rgba(255, 250, 244, 1), 0 0 10px rgba(255, 248, 240, 0.9);
+}
+.wardrobe-theme-rule {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  width: 34cqw;
+  margin: 1.2cqw 0 1cqw;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease;
+}
+.wardrobe-theme-rule span { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(176, 138, 66, 0), var(--gold-deep)); }
+.wardrobe-theme-rule span:last-child { background: linear-gradient(270deg, rgba(176, 138, 66, 0), var(--gold-deep)); }
+.wardrobe-theme-rule i {
+  width: 1.2cqw;
+  height: 1.2cqw;
+  background: var(--gold-deep);
+  transform: rotate(45deg);
+}
+.wardrobe-theme-desc {
+  font-family: var(--font-display);
+  font-size: 3.7cqw;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #3e2416;
+  text-shadow: 0 0 1px rgba(255, 250, 244, 1), 0 0 8px rgba(255, 248, 240, 0.9);
+}
+
+.wardrobe-theme-text,
+.wardrobe-theme-desc {
+  transition: opacity 450ms ease, translate 600ms cubic-bezier(0.22, 1, 0.36, 1), filter 450ms ease;
+}
+.wardrobe-theme.is-swapping .wardrobe-theme-text,
+.wardrobe-theme.is-swapping .wardrobe-theme-desc { opacity: 0; translate: 0 1.6cqw; filter: blur(3px); }
+.wardrobe-theme.is-swapping .wardrobe-theme-rule { transform: scaleX(0.2); opacity: 0.3; }
+
+/* ── a few petals drifting down through the sky ── */
+.wardrobe-petals {
+  position: absolute;
+  inset: 0 0 62% 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wardrobe-petal {
+  position: absolute;
+  top: -8%;
+  left: var(--x);
+  width: var(--s);
+  aspect-ratio: 1;
+  background: var(--art-petal, url("assets/invite/petal.webp")) center / contain no-repeat;
+  opacity: 0;
+  animation: wdPetal var(--d) linear var(--delay) infinite;
+}
+@keyframes wdPetal {
+  0%   { opacity: 0;    transform: translate(0, 0) rotate(0deg); }
+  10%  { opacity: 0.9; }
+  35%  { transform: translate(6cqw, 40cqw) rotate(140deg); }
+  65%  { transform: translate(-3cqw, 80cqw) rotate(260deg); }
+  85%  { opacity: 0.8; }
+  100% { opacity: 0;    transform: translate(4cqw, 118cqw) rotate(380deg); }
+}
+
+/* ── the outfits on the rail, the footwear on the floor ── */
+.wardrobe-outfit-vp,
+.wardrobe-footwear-vp {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+}
+.wardrobe-outfit-vp {
+  top: 42.3%;
+  left: 17.9%;
+  width: 67.4%;
+  height: 33.6%;
+}
+.wardrobe-footwear-vp {
+  top: 86.6%;
+  left: 28.5%;
+  width: 46%;
+  height: 8.8%;
+}
+
+/* garments drift along the rail: the outgoing one leaves to the side
+   it is travelling, the incoming one arrives from the other and settles
+   with a small pendulum swing off the rod */
+.wardrobe-outfit-img,
+.wardrobe-footwear-img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateX(calc(-50% + 118%));
+  transition:
+    transform 2600ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity   1300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the swing pivots on the hooks, ~8% down the art */
+.wardrobe-outfit-img { transform-origin: 50% 8%; }
+.wardrobe-outfit-img { filter: drop-shadow(0 6px 8px rgba(97, 54, 19, 0.12)); }
+.wardrobe-footwear-img { filter: drop-shadow(0 3px 3px rgba(97, 54, 19, 0.14)); }
+
+.wardrobe-outfit-img.is-active,
+.wardrobe-footwear-img.is-active { opacity: 1; transform: translateX(-50%); }
+.wardrobe-outfit-img.is-active { animation: wdSettle 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s; }
+@keyframes wdSettle {
+  0%   { transform: translateX(-50%) rotate(0deg); }
+  35%  { transform: translateX(-50%) rotate(0.7deg); }
+  65%  { transform: translateX(-50%) rotate(-0.4deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+
+.wardrobe-outfit-img.is-exiting-fwd,
+.wardrobe-footwear-img.is-exiting-fwd,
+.wardrobe-outfit-img.is-exiting-bwd,
+.wardrobe-footwear-img.is-exiting-bwd {
+  opacity: 0;
+  transition:
+    transform 1600ms cubic-bezier(0.4, 0, 0.8, 1),
+    opacity    650ms cubic-bezier(0.4, 0, 1, 1);
+}
+.wardrobe-footwear-img.is-exiting-fwd { transform: translateX(calc(-50% - 118%)); }
+.wardrobe-footwear-img.is-exiting-bwd { transform: translateX(calc(-50% + 118%)); }
+.wardrobe-outfit-img.is-exiting-fwd   { transform: translateX(calc(-50% - 118%)) rotate(-1.2deg); }
+.wardrobe-outfit-img.is-exiting-bwd   { transform: translateX(calc(-50% + 118%)) rotate(1.2deg); }
+
+.wardrobe-outfit-img.is-entering-fwd,
+.wardrobe-footwear-img.is-entering-fwd,
+.wardrobe-outfit-img.is-entering-bwd,
+.wardrobe-footwear-img.is-entering-bwd { opacity: 0; transition: none; }
+.wardrobe-footwear-img.is-entering-fwd { transform: translateX(calc(-50% + 118%)); }
+.wardrobe-footwear-img.is-entering-bwd { transform: translateX(calc(-50% - 118%)); }
+.wardrobe-outfit-img.is-entering-fwd   { transform: translateX(calc(-50% + 118%)) rotate(1.2deg); }
+.wardrobe-outfit-img.is-entering-bwd   { transform: translateX(calc(-50% - 118%)) rotate(-1.2deg); }
+
+/* ── the reveal: title, tags, dress code, then the clothes, once ── */
+.wardrobe.js-anim .wardrobe-header,
+.wardrobe.js-anim .wardrobe-btns,
+.wardrobe.js-anim .wardrobe-theme,
+.wardrobe.js-anim .wardrobe-outfit-vp,
+.wardrobe.js-anim .wardrobe-footwear-vp,
+.wardrobe.js-anim .wardrobe-palette {
+  opacity: 0;
+  translate: 0 4cqw;
+  transition:
+    opacity   1.5s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 1.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wardrobe.js-anim .wardrobe-btns        { transition-delay: 0.3s; }
+.wardrobe.js-anim .wardrobe-theme       { transition-delay: 0.55s; }
+.wardrobe.js-anim .wardrobe-outfit-vp   { transition-delay: 0.8s; }
+.wardrobe.js-anim .wardrobe-footwear-vp { transition-delay: 1s; }
+.wardrobe.js-anim .wardrobe-palette     { transition-delay: 1.15s; }
+.wardrobe.js-anim.is-in .wardrobe-header,
+.wardrobe.js-anim.is-in .wardrobe-btns,
+.wardrobe.js-anim.is-in .wardrobe-theme,
+.wardrobe.js-anim.is-in .wardrobe-outfit-vp,
+.wardrobe.js-anim.is-in .wardrobe-footwear-vp,
+.wardrobe.js-anim.is-in .wardrobe-palette {
+  opacity: 1;
+  translate: 0 0;
+}
+
+
+
+/* ── the colour palette, painted on the almirah's back wall ──
+   The open sky is full (title, plaques, dress code), so the palette
+   lives in the one clear band left in the picture: the cream back panel
+   between the longest hem (~69%) and the cabinet top (77%), centred on
+   the painted opening (51.7%, like the outfits). Four watercolour dabs:
+   an irregular blot, lighter where the brush landed, pigment pooled at
+   the rim, a faint bleed into the paper, each turned a little
+   differently. The colour's name sits under it in the house italic. */
+.wardrobe-palette {
+  position: absolute;
+  top: 69.9%;
+  left: 21%;
+  width: 61.4%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: opacity 450ms ease, translate 600ms cubic-bezier(0.22, 1, 0.36, 1), filter 450ms ease;
+}
+.wardrobe-palette.is-swapping { opacity: 0; translate: 0 1.2cqw; filter: blur(3px); }
+.wardrobe-palette-head {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-family: var(--font-caps);
+  font-size: 1.75cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: #8a5a2e;
+}
+.wardrobe-palette-head::before,
+.wardrobe-palette-head::after {
+  content: "";
+  width: 7cqw;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(163, 128, 63, 0), var(--gold-deep));
+}
+.wardrobe-palette-head::after { background: linear-gradient(270deg, rgba(163, 128, 63, 0), var(--gold-deep)); }
+.wardrobe-palette-row {
+  display: flex;
+  justify-content: center;
+  gap: 3.6cqw;
+  margin-top: 1cqw;
+}
+.wardrobe-dab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  width: 9.6cqw;
+}
+.wardrobe-dab i {
+  display: block;
+  width: 6.2cqw;
+  height: 5cqw;
+  border-radius: 52% 48% 46% 54% / 56% 44% 58% 42%;
+  background:
+    radial-gradient(ellipse at 40% 36%,
+      color-mix(in srgb, var(--c) 72%, #fffaf0) 0%,
+      var(--c) 58%,
+      color-mix(in srgb, var(--c) 82%, #1a0c06) 100%);
+  box-shadow:
+    inset 0 0 0 0.22cqw color-mix(in srgb, var(--c) 78%, #1a0c06),
+    inset 0.5cqw 0.6cqw 0.9cqw color-mix(in srgb, #fffaf0 30%, transparent),
+    0 0 0.9cqw color-mix(in srgb, var(--c) 38%, transparent),
+    0 0.5cqw 0.8cqw rgba(90, 50, 20, 0.16);
+  transform: rotate(-6deg);
+}
+.wardrobe-dab:nth-child(2) i { border-radius: 46% 54% 58% 42% / 48% 56% 44% 52%; transform: rotate(8deg); }
+.wardrobe-dab:nth-child(3) i { border-radius: 58% 42% 50% 50% / 44% 52% 48% 56%; transform: rotate(-3deg); }
+.wardrobe-dab:nth-child(4) i { border-radius: 44% 56% 52% 48% / 54% 46% 56% 44%; transform: rotate(5deg); }
+.wardrobe-dab b {
+  font-family: var(--font-display);
+  font-size: 2.75cqw;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: #4a2a1a;
+}
+
+/* the Blessings leaf opens out of the wardrobe's feathered floor now,
+   not the Pheras night: a short ramp from that cream into its sky */
+.wardrobe + .blessings .bl-page--first {
+  --seam-top: #f0dac7;
+  --seam-top-h: clamp(48px, 7vh, 76px);
+}

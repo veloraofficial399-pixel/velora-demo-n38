@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta name="color-scheme" content="only light">
+<style>:root,html,body{color-scheme:only light}</style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#f7f0e2" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Karan &amp; Navya &mdash; Wedding Invitation</title>
+
+  <meta name="description" content="With love, Karan &amp; Navya invite you to celebrate their wedding at Lakeview Hotel &amp; Resort, Udaipur, on 19 &amp; 20 February 2027." />
+
+  <!-- Open Graph — og:image/og:url MUST be absolute: a scraper resolves a
+       relative og:image against the PAGE url, never the <base href>. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Karan &amp; Navya" />
+  <meta property="og:url" content="https://velora-demo-n38.velorain.workers.dev/" />
+  <meta property="og:title" content="Karan &amp; Navya — Wedding Invitation" />
+  <meta property="og:description" content="19 &amp; 20 February 2027 · Lakeview Hotel &amp; Resort, Udaipur" />
+  <meta property="og:image" content="https://velora-demo-n38.velorain.workers.dev/og-image.jpg" />
+  <meta property="og:image:alt" content="Karan &amp; Navya — 19 &amp; 20 February 2027, Lakeview Hotel &amp; Resort, Udaipur" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/jpeg" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Karan &amp; Navya — Wedding Invitation" />
+  <meta name="twitter:description" content="19 &amp; 20 February 2027 · Lakeview Hotel &amp; Resort, Udaipur" />
+  <meta name="twitter:image" content="https://velora-demo-n38.velorain.workers.dev/og-image.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Tangerine:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- The hero poster is a CAPTURE OF hero.mp4 — replace both together. -->
+  <link rel="preload" as="image" href="assets/hero/hero-poster.webp" fetchpriority="high" />
+  <!-- the hero names' face: fetched early so the names do not land in the
+       fallback script and then swap -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/font/snell_roundhand.woff2" crossorigin />
+
+  <link rel="stylesheet" href="style.css?v=11" />
+</head>
+<body>
+
+<div id="device-frame">
+
+  <!-- ============================================================
+       Section 1: Intro  (tap to open)
+       The invitation opens: the cream ribbon unties and the floral
+       gatefold swings open (intro_gate.mp4 — the house no-monogram
+       envelope film, shared with other house designs, so it
+       carries no other couple's initials). Always silent; the tap starts
+       the score. New filename, not intro.mp4, so no cache serves the old
+       curtain film.
+       ============================================================ -->
+  <div class="intro-screen is-active" id="introScreen" aria-label="Wedding invitation — tap to open">
+    <video
+      id="introVideo"
+      class="scene-video"
+      poster="assets/intro/intro_gate_poster.webp"
+      data-src="assets/intro/intro_gate.mp4"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      aria-label="The invitation opening"
+    ></video>
+
+    <button id="beginButton" class="begin-button is-loading" type="button" disabled>
+      <span class="begin-main">Loading</span>
+    </button>
+  </div>
+  <div class="ivory-dissolve" id="ivoryDissolve" aria-hidden="true"></div>
+
+  <!-- Logo screen — the couple's KN crest, between the intro and the hero. -->
+  <div class="logo-screen" id="logoScreen" aria-hidden="true">
+    <div class="logo-mark">
+      <img src="assets/logo/KN_logo.webp" alt="" width="1254" height="1254" />
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       Section 2: Hero
+       ============================================================ -->
+  <section class="hero-screen" id="hero" aria-label="Karan and Navya — Lakeview Hotel and Resort, Udaipur">
+
+    <div class="hero-stage" id="heroStage" aria-hidden="true">
+      <video
+        id="heroVideo"
+        class="hero-video"
+        src="assets/hero/hero.mp4"
+        poster="assets/hero/hero-poster.webp"
+        muted
+        loop
+        autoplay
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        disablepictureinpicture
+      ></video>
+      <div class="hero-glow" id="heroGlow"></div>
+    </div><!-- /.hero-stage -->
+
+    <div class="hero-content" id="heroContent">
+      <h1 class="hero-names">
+        <span class="hn-line">Karan</span>
+        <span class="hn-amp" aria-hidden="true">&amp;</span>
+        <span class="hn-line">Navya</span>
+      </h1>
+
+      <p class="hero-date">19 <span class="hd-amp">&amp;</span> 20 February 2027</p>
+      <p class="hero-venue">Lakeview Hotel &amp; Resort<br />Udaipur</p>
+      <p class="hero-hashtag">#KarNavyaForever</p>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span class="scroll-cue-label">Scroll</span>
+      <span class="scroll-arrows"><i></i><i></i><i></i></span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Section 3: The invitation  (the card on its chains)
+
+       Two paintings, both drawn on the same 941x1672 frame as everything
+       else: the blush paper with the blossom and the lotus urns is the
+       SECTION's background, and invitecard.webp is the card itself, hung by
+       gold chains from the same awning the hero's lamp hangs under.
+
+       The ground is served as invitebg-tall.webp — the same painting with
+       its own ground carried on below it to 941x3200, generated from a
+       median row of that ground. Both it and the card are locked to the
+       section's WIDTH, so they are always at the same scale, the card is
+       never cropped, and a tall screen gets more floor instead of a slab of
+       flat colour where the painting stopped.
+
+       The card is LOWERED onto those chains and the words are written on
+       it as it settles. Everything that moves is inside .inv-swing so the
+       card and its text move as one object — text left behind by a moving
+       card is the one thing that would give the trick away.
+
+       .invite-art carries the artwork's own 941:1672 ratio at every window
+       size, so nothing here is ever cropped and the text block is plain
+       percentages of the painting. Do NOT switch that box to "cover": on a
+       tall window cover crops the sides and takes the card away with them.
+       ============================================================ -->
+  <section class="invite-screen" id="invite" aria-label="Wedding invitation">
+    <div class="invite-art">
+      <div class="inv-swing" id="invSwing">
+        <!-- ?v= BECAUSE THE ARTWORK WAS REPLACED UNDER THIS FILENAME.
+             A cache — the CDN's or, worse, the guest's own phone — keys on
+             the url, so new paint at an old url is a file nobody refetches.
+             It is also how a bad copy gets stuck: catch a partial response
+             during a deploy and the device keeps it, the decode fails, and
+             the card renders as a blank white rectangle for that guest for
+             ever. Bump this every single time this file is redrawn. -->
+        <!-- A PHONE GETS THE 720 COPY, and it is a memory fix, not a
+             bandwidth one: a bitmap is decoded at its intrinsic size before
+             it is scaled to fit, so the full 941 card cost 6 MB of decoded
+             pixels to draw on a 390px sheet. That, with the ground beside
+             it, is what put the section over WebKit's budget and turned it
+             white. 599px is the same breakpoint the CSS switches the ground
+             on — the two MUST stay in step or the card and the painting
+             behind it are at different scales. -->
+        <picture>
+          <source media="(max-width: 599px)" srcset="assets/invite/invitecard-sm.webp?v=1" />
+          <img class="inv-card" src="assets/invite/invitecard.webp?v=2" alt="" aria-hidden="true" draggable="false" />
+        </picture>
+
+        <div class="invite-frame">
+          <div class="invite-content">
+
+            <img class="inv-ganesha" src="assets/invite/lord_Ganesha.webp" alt="" aria-hidden="true" draggable="false" />
+
+            <p class="inv-invoke">Shri Ganeshay Namah<span class="inv-invoke-sep" aria-hidden="true">&middot;</span>Jay Shri Ram</p>
+            <!-- typeset one word at a time by splitWords(); the text lives in
+                 the markup so the line is still there with the script off -->
+            <p class="inv-request" data-split="words">With the blessings of our elders and the grace of the divine, we cordially invite you to celebrate the auspicious wedding ceremony of</p>
+
+            <h2 class="inv-names inv-names--first"><span class="in-line">Karan</span></h2>
+            <p class="inv-elders inv-elders--gp1"><span class="inv-of" aria-label="Grandson of">G/S/O</span> Smt. Shanti Devi Goyal &amp; Shri Ramniwas Goyal</p>
+            <p class="inv-elders inv-elders--p1"><span class="inv-of" aria-label="Son of">S/O</span> Smt. Sunita Goyal &amp; Shri Mahesh Goyal</p>
+
+            <p class="in-amp">with</p>
+
+            <h2 class="inv-names inv-names--second"><span class="in-line">Navya</span></h2>
+            <p class="inv-elders inv-elders--gp2"><span class="inv-of" aria-label="Granddaughter of">G/D/O</span> Smt. Kamla Devi Mittal &amp; Late&nbsp;Shri Hariprasad&nbsp;Ji Mittal</p>
+            <p class="inv-elders inv-elders--p2"><span class="inv-of" aria-label="Daughter of">D/O</span> Smt. Rekha Mittal &amp; Shri Anil Kumar Ji Mittal</p>
+
+            <p class="inv-closing" data-split="words">As two families come together in joy, tradition, and blessings, your presence will make this celebration even more special.</p>
+
+          </div><!-- /.invite-content -->
+        </div><!-- /.invite-frame -->
+      </div><!-- /.inv-swing -->
+
+      <!-- The petals he lets fall. Spawned by JS, because they have to come
+           off the bird WHERE HE ACTUALLY IS — his position is the product
+           of four nested animations and there is no way to read it from a
+           stylesheet. Everything after the spawn is CSS; see initPetals().
+
+           They come to rest on the lotus line — the height the blooms in
+           the two urns sit at, measured off invitebg.webp at 90.5–94% of
+           the artwork — so the shower settles into a line that carries on
+           between the urns instead of stopping at nothing. -->
+      <div class="inv-petals" id="invPetals" aria-hidden="true"></div>
+
+      <!-- The parakeet, crossing the top of the invitation.
+
+           FOUR nested boxes, one moving part each, and that nesting IS the
+           animation — a transform replaces a transform, so two motions on
+           one element cannot coexist, and more to the point they each want
+           their own easing:
+
+             .inv-bird   across, LINEAR      — one steady crossing speed
+             .ib-glide   the long swoop + bank, EASED
+             .ib-bob     the per-beat lift,     EASED, locked to the wings
+             .ib-sheet   the wingbeat, STEPPED
+
+           parrot_flying.webp is a six-pose strip. It was re-cut onto an
+           even grid with every bird pinned by its beak — a bird holds its
+           head still in level flight and moves its wings, so the beak is
+           the anchor and the wings are what beat. Do not replace it with a
+           strip that has not been aligned that way; the head will bob and
+           the whole thing reads as a jitter. -->
+      <div class="inv-bird" aria-hidden="true">
+        <div class="ib-glide">
+          <div class="ib-bob">
+            <span class="ib-window">
+              <img class="ib-sheet" src="assets/invite/parrot_flying.webp" alt="" loading="lazy" decoding="async" draggable="false" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.invite-art -->
+  </section>
+
+
+  <!-- ============================================================
+       Events — Bhaat / Mayra, Sangeet (10 Dec) · Haldi Carnival, Baraat,
+       Varmala, Pheras (11 Dec). Times are the family's own schedule.
+       The Mayra film is borrowed from another house design (this set has
+       no Mayra painting).
+       ============================================================ -->
+  <section class="events" id="events" aria-label="Wedding events">
+
+    <article class="ev-card ev-card--mayra" aria-labelledby="evMayraTitle">
+      <div class="ev-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/event/mayra_bg.mp4" poster="assets/event/mayra_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+        <img class="ev-layer ev-fg" src="assets/event/mayra_fg.webp" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" />
+      </div>
+      <div class="ev-motes" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">19<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <h2 class="ev-title" id="evMayraTitle">Bhaat <span class="amp">/</span> Mayra</h2>
+        <p class="ev-time">11:15 am onwards</p>
+        <p class="ev-verse">A mama&rsquo;s love, wrapped in blessings</p>
+      </div>
+    </article>
+
+
+    <article class="ev-card ev-card--sangeet" aria-labelledby="evSangeetTitle">
+      <div class="ev-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/event/sangeet_bg.mp4" poster="assets/event/sangeet_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+        <div class="ev-subject">
+          <img class="ev-subject-img" src="assets/event/sangeet_subject.webp" alt="" draggable="false" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="ev-stars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-shooting" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">19<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <!-- two events on one evening: Tilak and Sangeet side by side -->
+        <div class="ev-pair">
+          <div class="ev-pair-col">
+            <h2 class="ev-title" id="evSangeetTitle">Tilak</h2>
+            <p class="ev-time">5:30 pm onwards</p>
+          </div>
+          <span class="ev-pair-rule" aria-hidden="true"></span>
+          <div class="ev-pair-col">
+            <h2 class="ev-title">Sangeet</h2>
+            <p class="ev-time">7:00 pm onwards</p>
+          </div>
+        </div>
+        <p class="ev-verse">A night of music and dance</p>
+      </div>
+    </article>
+
+
+    <article class="ev-card ev-card--haldi" aria-labelledby="evHaldiTitle">
+      <div class="ev-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/event/haldi_bg.mp4" poster="assets/event/haldi_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      </div>
+      <div class="ev-motes" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">20<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <h2 class="ev-title" id="evHaldiTitle">Haldi Carnival</h2>
+        <p class="ev-time">11:30 am onwards</p>
+        <p class="ev-verse">Golden hues and joyful hearts</p>
+      </div>
+    </article>
+
+
+    <article class="ev-card ev-card--baraat" aria-labelledby="evBaraatTitle">
+      <div class="ev-art" aria-hidden="true">
+        <img class="ev-layer ev-bg" src="assets/event/baraat_bg.webp" alt="" aria-hidden="true" draggable="false" decoding="async" />
+        <img class="ev-layer ev-fg" src="assets/event/baraat_fg.webp" alt="" aria-hidden="true" draggable="false" decoding="async" />
+      </div>
+      <div class="ev-motes" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-fireworks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">20<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <h2 class="ev-title" id="evBaraatTitle">Baraat</h2>
+        <p class="ev-time">5:30 pm onwards</p>
+        <p class="ev-verse">The groom arrives in grand style</p>
+      </div>
+    </article>
+
+
+    <article class="ev-card ev-card--varmala" aria-labelledby="evVarmalaTitle">
+      <div class="ev-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/event/varmala_bg.mp4" poster="assets/event/varmala_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      </div>
+      <div class="ev-motes" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">20<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <h2 class="ev-title" id="evVarmalaTitle">Varmala <span class="amp">&amp;</span> Reception</h2>
+        <p class="ev-time">7:30 pm onwards</p>
+        <p class="ev-verse">Two garlands, one promise forever</p>
+      </div>
+    </article>
+
+
+    <article class="ev-card ev-card--wedding" aria-labelledby="evWeddingTitle">
+      <div class="ev-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/event/wedding_bg.mp4" poster="assets/event/wedding_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      </div>
+      <div class="ev-motes ev-motes--lilac" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-shooting ev-shooting--pheras" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="ev-petals" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ev-content">
+        <p class="ev-day">20<sup>th</sup></p>
+        <p class="ev-month">February, 2027</p>
+        <h2 class="ev-title" id="evWeddingTitle">Pheras</h2>
+        <ul class="ev-schedule">
+          <li class="ev-sch-row">11:00 pm</li>
+        </ul>
+        <p class="ev-verse">Seven sacred steps, one forever</p>
+      </div>
+    </article>
+
+  </section>
+
+
+  <!-- ============================================================
+       Wardrobe planner — after the six celebrations, so the dress codes
+       read against the events just seen. Four looks: Bhaat / Mayra,
+       Tilak & Sangeet, Haldi Carnival, Wedding (Baraat, Varmala, Pheras).
+       Events, dress codes and palettes: WARDROBE_EVENTS in script.js;
+       this page's plaque words + full event names: data-tags / data-names below.
+       ============================================================ -->
+  <section class="wardrobe" id="wardrobe" aria-label="Wardrobe planner" data-tags="Bhaat|Tilak|Haldi|Wedding" data-names="Bhaat / Mayra|Tilak &amp; Sangeet|Haldi Carnival|Wedding">
+    <div class="wardrobe-stage" id="wardrobeScene">
+      <img
+        class="wardrobe-bg"
+        src="assets/wardrobe/wardrobe.webp"
+        alt=""
+        width="941"
+        height="1672"
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+      />
+
+      <header class="wardrobe-header">
+        <h2 class="wardrobe-title">Wardrobe Planner</h2>
+        <p class="wardrobe-subtitle">Tap an event below to see its dress code</p>
+      </header>
+
+      <div class="wardrobe-btns" id="wardrobeBtns" role="tablist" aria-label="Select an event to see its dress code"></div>
+
+      <div class="wardrobe-outfit-vp" id="wardrobeOutfits" aria-hidden="true"></div>
+      <div class="wardrobe-footwear-vp" id="wardrobeFootwear" aria-hidden="true"></div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       Blessings — the family's own grouping and wording
+       ============================================================ -->
+  <section class="blessings" id="blessings" aria-label="Love and blessings from the family">
+
+    <article class="bl-page bl-page--first" aria-labelledby="blLoveTitle">
+      <div class="bl-art" aria-hidden="true">
+        <video class="ev-layer ev-bg" src="assets/blessing/blessings_bg.mp4" poster="assets/blessing/blessings_bg.webp"
+               muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      </div>
+      <div class="bl-content">
+        <h2 class="bl-heading bl-reveal" id="blLoveTitle">Awaiting Your Presence</h2>
+        <ul class="bl-list">
+          <li class="bl-entry bl-reveal"><p class="bl-names">Vikas Goyal</p></li>
+          <li class="bl-entry bl-reveal"><p class="bl-names">Rohit Goyal</p></li>
+        </ul>
+        <h2 class="bl-heading bl-heading--second bl-reveal">With Joy</h2>
+        <ul class="bl-list">
+          <li class="bl-entry bl-reveal"><p class="bl-names">Ishita &amp; Aarav</p></li>
+        </ul>
+        <h2 class="bl-heading bl-heading--second bl-reveal">Warm Regards</h2>
+        <ul class="bl-list">
+          <li class="bl-entry bl-reveal"><p class="bl-names">Mahesh Ramniwas Goyal &amp; Goyal Family</p></li>
+        </ul>
+        <p class="bl-close bl-reveal">With joy in our hearts, we look forward to celebrating together.</p>
+      </div>
+    </article>
+
+  </section>
+
+
+  <!-- ============================================================
+       RSVP — a call away
+       Call and WhatsApp sit beside each number (house RSVP component).
+       ============================================================ -->
+  <section class="rsvp rsvp--after-first" id="rsvp" aria-label="RSVP">
+    <div class="rsvp-inner">
+
+      <div class="rsvp-rule rsvp-reveal" aria-hidden="true">
+        <span class="rsvp-rule-line"></span>
+        <span class="rsvp-rule-mark"></span>
+        <span class="rsvp-rule-line"></span>
+      </div>
+
+      <h2 class="rsvp-heading rsvp-reveal">RSVP</h2>
+      <div class="rsvp-sub-rule rsvp-reveal" aria-hidden="true"></div>
+      <p class="rsvp-note rsvp-reveal">We are only a call away &mdash; for timings, travel, or anything at all.</p>
+
+      <ul class="rsvp-contacts" aria-label="RSVP contacts">
+
+        <li class="rsvp-person rsvp-reveal">
+          <p class="rsvp-name">Mahesh Goyal</p>
+          <div class="rsvp-row">
+            <a class="rsvp-num" href="tel:+917025423395">70254 23395</a>
+            <span class="rsvp-actions">
+              <a class="rsvp-action rsvp-action--phone" href="tel:+917025423395" aria-label="Call Mahesh Goyal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.32.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1H7.5c.55 0 1 .45 1 1 0 1.26.2 2.46.57 3.57.12.36.03.76-.24 1.02L6.6 10.8z"/></svg>
+              </a>
+              <a class="rsvp-action rsvp-action--wa" href="https://wa.me/917025423395" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Mahesh Goyal">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.25 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.25 8.25-8.25zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.72 2.75 4.23 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.17.25-.63.79-.77.95-.14.17-.28.19-.53.07-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42h-.47z"/></svg>
+              </a>
+            </span>
+          </div>
+        </li>
+
+        <li class="rsvp-person rsvp-reveal">
+          <p class="rsvp-name">Suresh Ji Goyal</p>
+          <div class="rsvp-row">
+            <a class="rsvp-num" href="tel:+917025423395">70254 23395</a>
+            <span class="rsvp-actions">
+              <a class="rsvp-action rsvp-action--phone" href="tel:+917025423395" aria-label="Call Suresh Ji Goyal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.32.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1H7.5c.55 0 1 .45 1 1 0 1.26.2 2.46.57 3.57.12.36.03.76-.24 1.02L6.6 10.8z"/></svg>
+              </a>
+              <a class="rsvp-action rsvp-action--wa" href="https://wa.me/917025423395" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Suresh Ji Goyal">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.25 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.25 8.25-8.25zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.72 2.75 4.23 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.17.25-.63.79-.77.95-.14.17-.28.19-.53.07-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42h-.47z"/></svg>
+              </a>
+            </span>
+          </div>
+        </li>
+
+        <li class="rsvp-person rsvp-reveal">
+          <p class="rsvp-name">Prakash Ji Mittal</p>
+          <div class="rsvp-row">
+            <a class="rsvp-num" href="tel:+917025423395">70254 23395</a>
+            <span class="rsvp-actions">
+              <a class="rsvp-action rsvp-action--phone" href="tel:+917025423395" aria-label="Call Prakash Ji Mittal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.32.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1H7.5c.55 0 1 .45 1 1 0 1.26.2 2.46.57 3.57.12.36.03.76-.24 1.02L6.6 10.8z"/></svg>
+              </a>
+              <a class="rsvp-action rsvp-action--wa" href="https://wa.me/917025423395" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Prakash Ji Mittal">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.25 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.25 8.25-8.25zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.72 2.75 4.23 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28-.25-.13-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.17.25-.63.79-.77.95-.14.17-.28.19-.53.07-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42h-.47z"/></svg>
+              </a>
+            </span>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       The venue  (finding us)
+
+       Laid out from the family's own maps reference: destination,
+       the estate, a Maps plaque, the address, then three ways to
+       arrive. The Maps link is the place card (cid=),
+       never a search, so no sponsored venues show first; it opens in a new tab so the invite
+       is still here when they come back.
+       ============================================================ -->
+  <section class="maps-screen" id="venue" aria-label="The venue — Lakeview Hotel and Resort, Udaipur">
+    <div class="mp-content">
+
+      <p class="mp-kicker mp-reveal">Our Destination</p>
+      <span class="mp-flourish mp-reveal" aria-hidden="true"></span>
+
+      <span class="mp-pin mp-reveal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 12.7 6.5 12.7s6.5-8 6.5-12.7c0-3.5-2.9-6.3-6.5-6.3zm0 8.5a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
+        </svg>
+      </span>
+      <h2 class="mp-title mp-reveal">Lakeview Hotel<br />&amp; Resort</h2>
+      <p class="mp-city mp-reveal">Udaipur</p>
+
+      <!-- The estate is wrapped because it moves twice: the wrapper carries
+           the section's reveal (a translateY the stagger drives), the <img>
+           inside carries the idle breath. One element cannot hold both —
+           the looping animation would win the transform outright and the
+           reveal would never land. -->
+      <span class="mp-estate-frame mp-reveal" aria-hidden="true">
+        <img
+          class="mp-estate"
+          src="assets/map/map_subject.webp?v=2"
+          width="1536"
+          height="1024"
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+          decoding="async"
+        />
+      </span>
+
+      <a
+        class="mp-btn mp-reveal"
+        href="https://www.google.com/maps/search/?api=1&amp;query=Udaipur%2C%20Rajasthan"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg class="mp-btn-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 12.7 6.5 12.7s6.5-8 6.5-12.7c0-3.5-2.9-6.3-6.5-6.3zm0 8.5a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>
+        </svg>
+        <span>Open in Google Maps</span>
+      </a>
+
+      <p class="mp-address mp-reveal">Udaipur,<br />Rajasthan</p>
+
+      <p class="mp-kicker mp-kicker--second mp-reveal">How to Reach</p>
+      <span class="mp-flourish mp-reveal" aria-hidden="true"></span>
+
+      <ul class="mp-ways">
+        <!-- Each vehicle arrives from the side it would really come from and
+             then keeps its own idle: the car rocks on its springs, the train
+             chugs at twice that rate, the plane banks. The classes are what
+             the stylesheet hangs those three rhythms on. -->
+        <li class="mp-way mp-reveal">
+          <img class="mp-vehicle mp-vehicle--car" src="assets/map/map_car.webp" alt="" draggable="false" decoding="async" />
+          <p class="mp-way-title">By Road</p>
+          <p class="mp-way-copy">A scenic drive through the Aravali hills from the city</p>
+        </li>
+        <li class="mp-way mp-reveal">
+          <img class="mp-vehicle mp-vehicle--train" src="assets/map/map_train.webp" alt="" draggable="false" decoding="async" />
+          <p class="mp-way-title">By Train</p>
+          <p class="mp-way-copy">Udaipur City station, then about 20 minutes by road</p>
+        </li>
+        <li class="mp-way mp-reveal">
+          <img class="mp-vehicle mp-vehicle--plane" src="assets/map/map_plane.webp" alt="" draggable="false" decoding="async" />
+          <p class="mp-way-title">By Air</p>
+          <p class="mp-way-copy">Fly into Udaipur, then about 30 minutes by road</p>
+        </li>
+      </ul>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       Countdown
+       One painting: the courtyard wall, four empty plaques hanging
+       on chains. The numbers live IN those plaques — Days, Hours,
+       Minutes, Seconds. 
+       The art is 941×1672, locked to the section's width, so the
+       plaques are never cropped.
+       ============================================================ -->
+  <section class="countdown-section" id="countdown" aria-label="Countdown to the wedding">
+    <div class="cd-art">
+      <!-- ?v=2 is the repainted courtyard. The file name did not change, so
+           without the query both Cloudflare and the guest's own browser go on
+           serving the version with the flowerbeds in it. -->
+      <img class="cd-bg" src="assets/countdown/count.webp?v=2" alt="" aria-hidden="true" draggable="false" />
+
+      <div class="cd-head countdown-reveal">
+        <p class="countdown-eyebrow" data-countdown-letters>Counting down to</p>
+        <p class="cd-forever">Forever</p>
+      </div>
+
+      <div class="cd-pane cd-pane--days">
+        <span class="cd-num" data-unit="days">0</span>
+        <span class="cd-unit">Days</span>
+      </div>
+      <div class="cd-pane cd-pane--hours">
+        <span class="cd-num" data-unit="hours">00</span>
+        <span class="cd-unit">Hours</span>
+      </div>
+      <div class="cd-pane cd-pane--minutes">
+        <span class="cd-num" data-unit="minutes">00</span>
+        <span class="cd-unit">Minutes</span>
+      </div>
+      <div class="cd-pane cd-pane--seconds">
+        <span class="cd-num" data-unit="seconds">00</span>
+        <span class="cd-unit">Seconds</span>
+      </div>
+
+      <!-- the couple's hashtag, set on the open floor below the postbox -->
+      <p class="cd-hashtag countdown-reveal">#KarNavyaForever</p>
+    </div>
+  </section>
+
+  <p class="site-credit">
+    Crafted by <a href="https://wa.me/917025423395?text=Hi%20Velora!%20I%20saw%20your%20wedding%20invitation%20templates%20and%20I%27m%20interested.%20I%27d%20like%20to%20get%20a%20wedding%20e-invitation%20made%20for%20us.%20Could%20you%20please%20share%20the%20details%3F" target="_blank" rel="noopener">Velora</a>
+  </p>
+
+</div><!-- /#device-frame -->
+  <!-- Background score.
+     Playback starts on the intro tap. No crossorigin (R2 has no CORS). -->
+<audio id="bgMusic" src="assets/music/music.mp3?v=2" loop preload="auto" aria-hidden="true"></audio>
+<button id="musicBtn" class="music-btn" type="button" aria-label="Mute music" title="Toggle music" hidden>
+  <img class="mb-horn" src="assets/music/music_icon.webp" alt="" aria-hidden="true" />
+  <span class="mb-wave" aria-hidden="true"></span>
+  <span class="mb-wave" aria-hidden="true"></span>
+  <span class="mb-wave" aria-hidden="true"></span>
+</button>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="script.js?v=7"></script>
+</body>
+</html>
